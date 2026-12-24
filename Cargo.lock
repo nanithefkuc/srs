@@ -563,6 +563,7 @@ dependencies = [
  "fgf",
  "gfm",
  "proptest",
+ "wchannel",
 ]
 
 [[package]]
@@ -637,6 +638,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0562428422c63773dad2c345a1882263bbf4d65cf3f42e90921f787ef5ad58e7"
 dependencies = [
  "wit-bindgen",
+]
+
+[[package]]
+name = "wchannel"
+version = "0.2.1"
+source = "git+https://github.com/nanithefkuc/wchannel?tag=v0.2.1#205c04a36c0c7d3fb4af01ffeeb212c9b6323e69"
+dependencies = [
+ "rand",
+ "rand_chacha",
 ]
 
 [[package]]

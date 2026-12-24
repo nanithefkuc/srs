@@ -27,17 +27,27 @@ fn make_data(k: usize, symbol_len: usize) -> Vec<u8> {
 
 fn tower_codeword(k: usize, m: usize, data: &[u8]) -> Vec<Vec<u8>> {
     let mut encoder = tower::StreamingEncoder::new(k, m, SYMBOL_LEN).unwrap();
-    for (index, symbol) in data.chunks_exact(SYMBOL_LEN).enumerate() {
+    for (index, symbol) in data.as_chunks::<SYMBOL_LEN>().0.iter().enumerate() {
         encoder.feed_data_symbol(index, symbol).unwrap();
     }
-    let mut word: Vec<_> = data.chunks_exact(SYMBOL_LEN).map(<[u8]>::to_vec).collect();
+    let mut word: Vec<_> = data
+        .as_chunks::<SYMBOL_LEN>()
+        .0
+        .iter()
+        .map(|chunk| chunk.to_vec())
+        .collect();
     word.extend(encoder.into_repairs());
     word
 }
 
 fn afft_codeword(k: usize, m: usize, data: &[u8]) -> Vec<Vec<u8>> {
     let encoder = afft::Gf16Encoder::new(k, m, SYMBOL_LEN).unwrap();
-    let mut word: Vec<_> = data.chunks_exact(SYMBOL_LEN).map(<[u8]>::to_vec).collect();
+    let mut word: Vec<_> = data
+        .as_chunks::<SYMBOL_LEN>()
+        .0
+        .iter()
+        .map(|chunk| chunk.to_vec())
+        .collect();
     word.extend(encoder.encode(data).unwrap());
     word
 }
@@ -83,7 +93,7 @@ fn benchmark_encode(c: &mut Criterion) {
         group.bench_with_input(BenchmarkId::new("tower", &configuration), &(), |b, _| {
             b.iter(|| {
                 tower_encoder.reset();
-                for (index, symbol) in data.chunks_exact(SYMBOL_LEN).enumerate() {
+                for (index, symbol) in data.as_chunks::<SYMBOL_LEN>().0.iter().enumerate() {
                     tower_encoder
                         .feed_data_symbol(index, black_box(symbol))
                         .unwrap();
@@ -161,7 +171,12 @@ const GF8_CONFIGS: &[(usize, usize)] = &[(8, 4), (16, 8), (32, 16), (64, 32), (1
 
 fn gf8_afft_codeword(k: usize, m: usize, data: &[u8]) -> Vec<Vec<u8>> {
     let encoder = afft::Gf8Encoder::new(k, m, SYMBOL_LEN).unwrap();
-    let mut word: Vec<_> = data.chunks_exact(SYMBOL_LEN).map(<[u8]>::to_vec).collect();
+    let mut word: Vec<_> = data
+        .as_chunks::<SYMBOL_LEN>()
+        .0
+        .iter()
+        .map(|chunk| chunk.to_vec())
+        .collect();
     word.extend(encoder.encode(data).unwrap());
     word
 }

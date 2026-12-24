@@ -1,57 +1,108 @@
 [package]
-name = "srs"
-description = "Systematic Reed-Solomon erasure coding, optimized for first-packet-to-data-ready latency."
-version = "0.3.0"
+name = "streaming-rs-codec"
+description = "Systematic Reed-Solomon erasure coding for streaming transports over GF(256) and GF(65536)."
+version = "0.1.0"
 edition = "2024"
-rust-version = "1.89"
+rust-version = "1.93"
 license = "MIT"
 repository = "https://github.com/nanithefkuc/srs"
-homepage = "https://github.com/nanithefkuc/srs"
-# Not published. `srs` is taken on crates.io, and its ecosystem dependencies
-# are git-only. Consume via a git dependency.
-publish = false
+readme = "README.md"
+keywords = ["reed-solomon", "erasure-coding", "streaming", "galois", "no-std"]
+categories = ["algorithms", "encoding", "mathematics", "no-std"]
+include = [
+    "src/**",
+    "tests/**",
+    "benches/**",
+    "examples/**",
+    "/README.md",
+    "/CHANGELOG.md",
+    "/BENCHMARKS.md",
+    "/UNSAFE.md",
+    "/LICENSE",
+]
+
+[lib]
+name = "streaming_rs"
 
 [dependencies]
-fgf = { git = "https://github.com/nanithefkuc/fgf", rev = "d0e331cec2e6ae5645e529597fa913db467a44cd", default-features = false, features = ["std"] }
-butterfly-fft = { git = "https://github.com/nanithefkuc/butterfly-fft", rev = "44ea93913bf18c2d8b88aea78fceb939a524e60f", default-features = false, features = ["std"] }
-gfm = { git = "https://github.com/nanithefkuc/gfm", rev = "f16e1a27887c7d1ceda849e093166daaa64c09d4", default-features = false, features = ["std"] }
+fgf = { version = "4.5.0", default-features = false, features = ["alloc"] }
+butterfly-fft = { version = "2.1.0", default-features = false }
+gfm = { version = "2.3.0", default-features = false, features = ["alloc"] }
+structmat = { version = "1.1.0", default-features = false }
 
 [features]
-default = ["simd"]
-# Enable runtime-dispatched SIMD kernels in fgf (payload arithmetic), butterfly-fft
-# (additive-FFT butterflies), and gfm. Disabling leaves portable scalar backends.
-simd = ["fgf/simd", "butterfly-fft/simd", "gfm/simd"]
-# Expose unstable implementation APIs for experimentation and downstream tuning.
-# These APIs are exempt from SRS's public compatibility guarantees.
-internals = ["butterfly-fft/internals", "fgf/internals", "gfm/internals"]
+default = ["std", "simd"]
+std = ["fgf/std", "butterfly-fft/std", "gfm/std", "structmat/std"]
+simd = ["std", "fgf/simd", "butterfly-fft/simd", "gfm/simd"]
+simd512 = ["simd", "fgf/simd512", "butterfly-fft/simd512", "gfm/simd512"]
+internals = []
 
 [dev-dependencies]
-# Integration tests and benches assert against the field bases directly. Same
-# source as the library dependency, so Cargo unifies it into one package.
-fgf = { git = "https://github.com/nanithefkuc/fgf", rev = "d0e331cec2e6ae5645e529597fa913db467a44cd", default-features = false, features = ["std"] }
-proptest = "1"
-criterion = { version = "0.5", default-features = false, features = ["cargo_bench_support"] }
 wchannel = { git = "https://github.com/nanithefkuc/wchannel", tag = "v0.2.1" }
+proptest = { version = "1", default-features = false, features = ["std"] }
+
+[target.'cfg(not(target_family = "wasm"))'.dev-dependencies]
+criterion = { version = "0.8.2", default-features = false, features = ["cargo_bench_support"] }
+reed-solomon-erasure = { version = "6.0.0", features = ["simd-accel"] }
+reed-solomon-simd = "3.1.0"
+reed-solomon-turbo = "0.1.2"
+grs-codec = "0.1.0"
 
 [[bench]]
-name = "decoder_latency"
+name = "codec"
 harness = false
+required-features = ["std"]
 
 [[bench]]
-name = "encoder_latency"
+name = "competitors"
 harness = false
+required-features = ["std"]
 
-[[bench]]
-name = "e2e_latency"
-harness = false
+[[test]]
+name = "internals"
+required-features = ["internals"]
 
-[[bench]]
-name = "engines"
-harness = false
+[[test]]
+name = "backend"
+required-features = ["simd"]
 
-[[bench]]
-name = "afft_crossover"
-harness = false
+[[example]]
+name = "afft"
+required-features = ["std"]
+
+[[example]]
+name = "batch_round_trip"
+required-features = ["std"]
+
+[[example]]
+name = "recipe_cache"
+required-features = ["std"]
+
+[[example]]
+name = "streaming_decode"
+required-features = ["std"]
+
+[[example]]
+name = "streaming_encode"
+required-features = ["std"]
+
+[package.metadata.docs.rs]
+features = ["std", "simd", "simd512"]
+rustdoc-args = ["--cfg", "docsrs"]
 
 [lints.rust]
-missing_docs = "warn"
+missing_docs = "deny"
+
+[profile.bench]
+lto = "thin"
+codegen-units = 1
+
+[profile.test]
+opt-level = 1
+lto = "off"
+debug = "line-tables-only"
+
+[profile.profiling]
+inherits = "release"
+debug = "full"
+strip = "none"

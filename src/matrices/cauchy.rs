@@ -1,269 +1,125 @@
-//! Cauchy matrix coefficients and the systematic Cauchy-RS generator.
+//! Standard Cauchy matrix over GF(256), backed by [`structmat::Cauchy::indexed`].
 //!
-//! A Cauchy matrix `C` is defined by two disjoint index sets
-//! `X = {x_1, ..., x_k}` and `Y = {y_1, ..., y_m}` over GF(256), with entries
-//!
-//! ```text
-//! C[i][j] = 1 / (x_i + y_j)   =   (x_i + y_j)^-1
-//! ```
-//!
-//! It is MDS by construction when `X ∩ Y = ∅`: every square submatrix is
-//! non-singular, so any `k` of the `n = k + m` transmitted symbols suffices to
-//! recover the original `k` data symbols.
-//!
-//! SRS never materializes the full `k × m` Cauchy block. Coefficients are
-//! computed on the fly by [`cauchy_coeff`] (a `const fn`), and [`CauchyView`]
-//! exposes them as an indexable view that recomputes on access.
-//!
-//! # Index assignment (`k + m <= 256`)
-//!
-//! The standard assignment is `X = {0, 1, ..., k-1}` and
-//! `Y = {k, k+1, ..., k+m-1}`. Disjointness is guaranteed for `k + m <= 256`
-//! since all indices are distinct GF(256) elements. Standard Cauchy therefore
-//! supports exactly `k + m <= 256`.
+//! Uses `X = {0, 1, ..., k-1}` and `Y = {k, k+1, ..., k+m-1}`, supporting
+//! `k + m <= 256`.
 
-use crate::coding_matrix::CodingMatrix;
-use fgf::gf8::Elem as GfElem;
+use alloc::vec;
+use alloc::vec::Vec;
 
-/// Compute the `(i, j)` entry of the Cauchy matrix: `1 / (x_i + y_j)`.
-///
-/// `x` and `y` are the raw GF(256) elements drawn from the disjoint index
-/// sets `X` and `Y`. Their sum `x + y` is nonzero whenever `x != y` (since
-/// addition is XOR in GF(2^n)), so the inverse is well-defined for any
-/// disjoint pair. If `x == y` the function returns `GfElem::ZERO`, which
-/// signals a misconfiguration rather than a valid coefficient — callers must
-/// ensure the index sets are disjoint.
-///
-/// This is a `const fn`, so callers can evaluate fixed coefficients at compile time.
-pub const fn cauchy_coeff(x: GfElem, y: GfElem) -> GfElem {
-    let denom = x.add(y);
-    if denom.0 == 0 {
-        // x == y: disjointness violated. Return zero so the misconfiguration
-        // is observable (a zero coefficient cannot appear in a valid Cauchy
-        // matrix and will be caught by MDS checks). In debug we assert.
-        return GfElem::ZERO;
-    }
-    denom.inv()
-}
+use fgf::Elem;
+use structmat::Cauchy;
 
-/// A borrow-only, on-the-fly view over a `k × m` Cauchy matrix.
-///
-/// The view stores only the dimensions `(k, m)`; every coefficient is
-/// recomputed from [`cauchy_coeff`] on access, using the standard index
-/// assignment `X = {0, ..., k-1}`, `Y = {k, ..., k+m-1}`. There is no
-/// `k * m` backing buffer.
-///
-/// For the systematic generator `G = [I_k | A]`, the left `k × k` block is
-/// the identity and the right `k × m` block is the Cauchy matrix this view
-/// represents.
-#[derive(Clone, Copy, Debug)]
-pub struct CauchyView {
-    k: usize,
-    m: usize,
+use super::coding_matrix::CodingMatrix;
+use crate::profile::Engine;
+use crate::wire::Gf256;
+
+/// On-demand view over a standard `k x m` Cauchy matrix over [`Gf256`].
+#[derive(Clone, Debug)]
+pub(crate) struct CauchyView {
+    inner: Cauchy<Gf256>,
 }
 
 impl CauchyView {
-    /// Construct a view for a `(k, m)` configuration.
-    ///
-    /// Returns `None` if either dimension is zero or `k + m > 256`. Standard
-    /// Cauchy supports the exact inclusive limit `k + m == 256`.
-    pub fn new(k: usize, m: usize) -> Option<Self> {
-        if k == 0 || m == 0 || k + m > 256 {
+    /// Construct a view for nonzero `(k, m)` with `k + m <= 256`.
+    pub(crate) fn new(k: usize, m: usize) -> Option<Self> {
+        if k == 0 || m == 0 {
             return None;
         }
-        Some(Self { k, m })
+        let inner = Cauchy::<Gf256>::indexed(k, m).ok()?;
+        Some(Self { inner })
     }
 
     /// Number of data symbols `k`.
-    pub const fn k(&self) -> usize {
-        self.k
+    pub(crate) fn k(&self) -> usize {
+        self.inner.rows()
     }
 
     /// Number of repair symbols `m`.
-    pub const fn m(&self) -> usize {
-        self.m
+    pub(crate) fn m(&self) -> usize {
+        self.inner.cols()
     }
 
-    internals_pub! {
-    /// The X evaluation point `x_i = i` assigned to data symbol `i`.
-    ///
-    /// `X = {0, …, k-1}` and `Y = {k, …, k+m-1}` are the two disjoint GF(256)
-    /// index sets that define the whole matrix: every coefficient is
-    /// `1/(x_i + y_j)`, so these two functions — not any stored table — are
-    /// the construction. Disjointness (and hence MDS-ness) holds exactly
-    /// because `k + m <= 256` keeps the two ranges from overlapping.
-    const fn x_at(&self, i: usize) -> GfElem {
-        GfElem(i as u8)
-    }
+    /// The X evaluation point `x_i = i`.
+    pub(crate) fn x_at(&self, i: usize) -> Elem<Gf256> {
+        self.inner.row_points()[i]
     }
 
-    internals_pub! {
-    /// The Y evaluation point `y_j = k + j` assigned to repair symbol `j`.
-    ///
-    /// Offsetting by `k` is what keeps `Y` disjoint from the `X` set produced
-    /// by [`Self::x_at`]; the cast wraps at `k + m == 256`, which is why that
-    /// is the exact inclusive capacity of this engine.
-    const fn y_at(&self, j: usize) -> GfElem {
-        GfElem((self.k + j) as u8)
-    }
+    /// The Y evaluation point `y_j = k + j`.
+    pub(crate) fn y_at(&self, j: usize) -> Elem<Gf256> {
+        self.inner.col_points()[j]
     }
 
-    /// Read the `(i, j)` Cauchy coefficient on the fly.
-    pub fn get(&self, i: usize, j: usize) -> GfElem {
-        debug_assert!(i < self.k && j < self.m, "cauchy index out of bounds");
-        cauchy_coeff(self.x_at(i), self.y_at(j))
+    /// Read the `(i, j)` Cauchy coefficient `1 / (x_i + y_j)`.
+    #[cfg(test)]
+    pub(crate) fn get(&self, i: usize, j: usize) -> Elem<Gf256> {
+        self.inner.coefficient(i, j)
     }
 
-    /// Iterate over row `i` as an iterator that recomputes each coefficient.
-    ///
-    /// This is the primary access pattern for the encoder: for each repair
-    /// symbol `j`, the coefficient applied to data symbol `i` is `get(i, j)`.
-    pub fn row(&self, i: usize) -> impl Iterator<Item = GfElem> {
-        debug_assert!(i < self.k, "row index out of bounds");
-        let k = self.k;
-        let x = self.x_at(i);
-        (0..self.m).map(move |j| cauchy_coeff(x, GfElem((k + j) as u8)))
-    }
-
-    /// Materialize the full `k × m` Cauchy matrix into a flat row-major
-    /// buffer.
-    ///
-    /// This allocates `k * m` bytes. It is intended for testing and for
-    /// callers that explicitly want a coefficient snapshot.
-    pub fn to_vec(&self) -> Vec<GfElem> {
-        let mut buf = Vec::with_capacity(self.k * self.m);
-        for i in 0..self.k {
-            for j in 0..self.m {
-                buf.push(self.get(i, j));
-            }
-        }
+    /// Materialize the full `k x m` matrix in source-major order.
+    pub(crate) fn to_vec(&self) -> Vec<Elem<Gf256>> {
+        let mut buf = vec![Elem::<Gf256>::ZERO; self.k() * self.m()];
+        self.inner.materialize_into(&mut buf);
         buf
     }
 }
 
 impl CodingMatrix for CauchyView {
     const CAPACITY: usize = 256;
-    const ENGINE: crate::codec::Engine = crate::codec::Engine::StandardCauchy;
+    const ENGINE: Engine = Engine::StandardCauchy;
 
     fn new(k: usize, m: usize) -> Option<Self> {
         Self::new(k, m)
     }
 
-    fn k(&self) -> usize {
-        self.k
-    }
-
-    fn m(&self) -> usize {
-        self.m
-    }
-
-    fn get(&self, i: usize, j: usize) -> GfElem {
+    #[cfg(test)]
+    fn get(&self, i: usize, j: usize) -> Elem<Gf256> {
         self.get(i, j)
     }
 
-    fn x_var(&self, i: usize) -> GfElem {
-        GfElem(i as u8)
+    fn x_var(&self, i: usize) -> Elem<Gf256> {
+        self.x_at(i)
     }
 
-    fn y_var(&self, j: usize) -> GfElem {
-        GfElem((self.k + j) as u8)
+    fn y_var(&self, j: usize) -> Elem<Gf256> {
+        self.y_at(j)
+    }
+
+    fn coefficient_matrix(&self) -> Vec<Elem<Gf256>> {
+        self.to_vec()
     }
 }
 
-#[cfg(all(test, not(miri)))]
+#[cfg(test)]
 mod tests {
     use super::*;
-    use proptest::prelude::*;
 
     #[test]
-    fn cauchy_coeff_is_inverse_of_sum() {
-        // C[i][j] = 1 / (x_i + y_j); by definition (x+y) * C[i][j] = 1.
-        for x in 0u8..=255 {
-            for y in 0u8..=255 {
-                if x == y {
-                    continue;
-                }
-                let c = cauchy_coeff(GfElem(x), GfElem(y));
-                let sum = GfElem(x).add(GfElem(y));
-                assert_eq!(c.mul(sum), GfElem::ONE, "x={:#x} y={:#x}", x, y);
-            }
-        }
-    }
-
-    #[test]
-    fn cauchy_coeff_zero_on_equal_indices() {
-        assert_eq!(cauchy_coeff(GfElem(0x42), GfElem(0x42)), GfElem::ZERO);
-    }
-
-    #[test]
-    fn view_dimensions() {
+    fn view_dimensions_and_capacity() {
         let v = CauchyView::new(4, 3).unwrap();
         assert_eq!(v.k(), 4);
         assert_eq!(v.m(), 3);
-    }
-
-    #[test]
-    fn view_rejects_oversized() {
         assert!(CauchyView::new(255, 1).is_some());
         assert!(CauchyView::new(255, 2).is_none());
-        assert!(CauchyView::new(200, 100).is_none());
         assert!(CauchyView::new(0, 5).is_none());
         assert!(CauchyView::new(5, 0).is_none());
+        assert!(CauchyView::new(usize::MAX, 1).is_none());
     }
 
     #[test]
-    fn view_matches_direct_coefficient() {
+    fn view_matches_direct_formula() {
         let v = CauchyView::new(5, 4).unwrap();
+        let flat = v.to_vec();
+        assert_eq!(flat.len(), 20);
         for i in 0..5 {
             for j in 0..4 {
-                let x = GfElem(i as u8);
-                let y = GfElem((5 + j) as u8);
-                assert_eq!(v.get(i, j), cauchy_coeff(x, y));
-            }
-        }
-    }
-
-    #[test]
-    fn view_to_vec_is_row_major() {
-        let v = CauchyView::new(3, 2).unwrap();
-        let buf = v.to_vec();
-        assert_eq!(buf.len(), 6);
-        for i in 0..3 {
-            for j in 0..2 {
-                assert_eq!(buf[i * 2 + j], v.get(i, j));
-            }
-        }
-    }
-
-    #[test]
-    fn row_iterator_matches_get() {
-        let v = CauchyView::new(4, 6).unwrap();
-        for i in 0..4 {
-            let row: Vec<GfElem> = v.row(i).collect();
-            for (j, c) in row.iter().enumerate() {
-                assert_eq!(*c, v.get(i, j));
-            }
-        }
-    }
-
-    proptest! {
-        #[test]
-        fn cauchy_coeff_nonzero_for_distinct(x in 0u8..=255, y in 0u8..=255) {
-            prop_assume!(x != y);
-            let c = cauchy_coeff(GfElem(x), GfElem(y));
-            prop_assert_ne!(c, GfElem::ZERO);
-        }
-
-        #[test]
-        fn view_index_roundtrip(k in 1usize..=10, m in 1usize..=10) {
-            let v = CauchyView::new(k, m).unwrap();
-            // X = {0..k}, Y = {k..k+m}; all disjoint under the standard
-            // assignment as long as k + m <= 256.
-            for i in 0..k {
-                for j in 0..m {
-                    let c = v.get(i, j);
-                    prop_assert_ne!(c, GfElem::ZERO, "zero coeff at ({},{})", i, j);
-                }
+                let x = Elem::<Gf256>::from_raw(i as u8);
+                let y = Elem::<Gf256>::from_raw((5 + j) as u8);
+                assert_eq!(v.x_at(i), x);
+                assert_eq!(v.y_at(j), y);
+                let expected = x.add(y).inv();
+                assert_eq!(v.get(i, j), expected);
+                assert_eq!(flat[i * 4 + j], expected);
+                assert_eq!(v.get(i, j).mul(x.add(y)), Elem::<Gf256>::ONE);
             }
         }
     }

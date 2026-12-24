@@ -1,10 +1,10 @@
-//! Erasure and causal packet delivery verification across all `srs` streaming
-//! engines driven by `wchannel v0.2.1` (`U8`).
+//! Erasure and causal packet delivery verification across all engines driven by
+//! `wchannel v0.2.1` (`U8`).
 
-use srs::{
-    BatchDecoder, BatchEncoder, Engine, IncrementalEncoder, Profile, batch_decoder, batch_encoder,
-    incremental_encoder,
-};
+use streaming_rs::codec::{BatchDecoder, BatchEncoder, IncrementalEncoder};
+use streaming_rs::decode::batch_decoder;
+use streaming_rs::encode::{batch_encoder, incremental_encoder};
+use streaming_rs::profile::{Engine, Profile};
 use wchannel::packet::{CopyPlan, DeliveryParams, DeliveryQueue, JitterDist, LossModel};
 use wchannel::pattern::PatternSampler;
 use wchannel::rng::{Domain, FrameAddress, Seed};
@@ -56,7 +56,6 @@ fn wchannel_fixed_weight_erasures_and_prescribed_reordering_across_all_engines()
         let mut all_syms: Vec<&[u8]> = data.chunks_exact(symbol_len).collect();
         all_syms.extend(repairs.chunks_exact(symbol_len));
 
-        // 1. Random fixed-weight erasure sets via PatternSampler::support_into.
         let mut scratch = vec![0usize; n];
         let mut erased = vec![0usize; m];
         for frame in 0..8u64 {
@@ -76,7 +75,6 @@ fn wchannel_fixed_weight_erasures_and_prescribed_reordering_across_all_engines()
             assert_eq!(out, data, "{engine:?} frame {frame} failed recovery");
         }
 
-        // 2. Causal DeliveryQueue with prescribed drops + reordered arrivals via submit_plan.
         let mut queue: DeliveryQueue<(usize, Vec<u8>)> = DeliveryQueue::new(
             seed.stream(100 + eng_idx as u64),
             DeliveryParams {
@@ -96,7 +94,6 @@ fn wchannel_fixed_weight_erasures_and_prescribed_reordering_across_all_engines()
                     .submit_plan((idx, sym.to_vec()), send_time, &[CopyPlan::dropped(0)])
                     .unwrap();
             } else {
-                // Reverse arrival order across surviving packets to stress unordered decode.
                 let delay = (n - idx) as f64 * 1.5;
                 let plan = CopyPlan::delivered(0, send_time, delay).unwrap();
                 queue

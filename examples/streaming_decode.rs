@@ -1,22 +1,22 @@
 //! Decode symbols as they arrive and finalize into a buffer.
 
-use srs::Decoder;
-use srs::batch::GoodCauchyBatchCodec;
-use srs::decoder::LazyDecoderState;
-use srs::good_cauchy::GoodCauchyView;
-use srs::stream::SymbolSink;
+use streaming_rs::codec::{BatchEncoder, Decoder};
+use streaming_rs::decode::GoodCauchyDecoder;
+use streaming_rs::encode::GoodCauchyBatchEncoder;
+use streaming_rs::transport::SymbolSink;
 
 fn main() {
     let (k, m, symbol_len) = (4, 2, 8);
     let data = vec![7u8; k * symbol_len];
-    let codeword = GoodCauchyBatchCodec::new(k, m, symbol_len)
-        .unwrap()
-        .encode(&data)
-        .unwrap();
-    let mut decoder = LazyDecoderState::<GoodCauchyView>::new(k, m, symbol_len).unwrap();
-    for index in [0, 3, 4, 5] {
-        decoder.push_symbol(index, &codeword[index]).unwrap();
-    }
+    let encoder = GoodCauchyBatchEncoder::new(k, m, symbol_len).unwrap();
+    let mut repairs = vec![0u8; m * symbol_len];
+    encoder.encode_into(&data, &mut repairs).unwrap();
+
+    let mut decoder = GoodCauchyDecoder::new(k, m, symbol_len).unwrap();
+    decoder.push(0, &data[0..8]).unwrap();
+    decoder.push(3, &data[24..32]).unwrap();
+    decoder.push(4, &repairs[0..8]).unwrap();
+    decoder.push(5, &repairs[8..16]).unwrap();
     assert!(decoder.is_complete());
     let mut recovered = vec![0u8; k * symbol_len];
     decoder.finalize_into(&mut recovered).unwrap();

@@ -7,6 +7,33 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Changed
+
+- Renamed package from `srs` (`0.3.0`) to `streaming-rs-codec` (`0.1.0`) with
+  `[lib] name = "streaming_rs"`, removing `publish = false`.
+- Adopted closed flat public module surface (`error`, `wire`, `profile`,
+  `codec`, `transport`, `encode`, `decode`, and feature-gated `internals`)
+  with zero root re-exports and no `mod.rs` files.
+- Switched runtime dependencies to three-component caret floors (`fgf 4.5.0`,
+  `butterfly-fft 2.1.0`, `gfm 2.3.0`, `structmat 1.1.0`) and removed all git
+  and path pins from `[dependencies]`.
+- Migrated finite-field representations to `wire::Gf256` and `wire::Gf65536`,
+  Cauchy descriptors and closed-form recovery-row inversions to `structmat`,
+  batch inversion to `fgf::ops::batch_invert_assign_scratch`, and additive-FFT
+  calls to `butterfly_fft::transform::TransformPlan` and `fgf::ops`.
+- Added `#![no_std]` + `alloc` support with `std`, `simd`, and `simd512`
+  features; global plan and systematic-locator caches are gated behind `std`.
+- Marked `ConfigError`, `EncodeError`, and `DecodeError` `#[non_exhaustive]`
+  implementing `core::error::Error`.
+- Added overflow check (`k.checked_add(m)`) in `Profile::resolve`.
+- Emptied `internals = []` (no upstream `internals` activation), removed
+  `internals_pub!`, root `payload` module, `internals::tables`, and internal
+  `butterfly-fft` backend queries.
+- Removed prose speedup ratios from `src/lib.rs`, `src/profile.rs`, and
+  `README.md`, pointing to `BENCHMARKS.md`.
+- Consolidated benchmarks into `benches/codec.rs` and `benches/competitors.rs`
+  and added frozen `srs 0.3.0` wire vectors in `tests/wire_fixtures.rs`.
+
 ### Added
 
 - `BatchCodec::reconstruct_missing_into` /

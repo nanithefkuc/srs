@@ -1,108 +1,16 @@
-//! Unified v2 codec vocabulary: [`Field`], [`Engine`], [`Profile`], and the
-//! field-agnostic trait family every engine implements.
+//! Unified field-agnostic codec trait family.
 //!
-//! The concrete engines stay separate types (their internals differ
-//! irreducibly — reduced Cauchy recipe vs additive-FFT transform), but they
-//! share one surface:
+//! Concrete engines stay separate types, but all share one surface:
 //!
 //! - [`Coded`] — dimension accessors (`k`, `m`, `n`, `symbol_len`);
 //! - [`IncrementalEncoder`] — data sendable immediately, per-source repair
-//!   updates (GF(256) Good Cauchy, GF(65536) tower);
+//!   updates (GF(256) Good Cauchy, GF(65536) Tower);
 //! - [`BatchEncoder`] — block-final encode with reusable scratch;
 //! - [`BatchDecoder`] — block-final decode from exactly `k` indexed symbols;
 //! - [`Decoder`] — reusable payload-deferred streaming decode.
 
 use crate::error::{DecodeError, EncodeError};
-use crate::stream::{PushOutcome, SymbolSink};
-
-/// Finite field underlying a codec.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Field {
-    /// GF(2^8), the AES field. Capacity `k + m <= 256`.
-    Gf256,
-    /// GF(2^16) as a quadratic extension of GF(256). Capacity up to 65535/65536.
-    Gf65536,
-}
-
-/// Concrete coding engine. Each fixes a field and a construction; a sender and
-/// receiver MUST agree on the engine.
-#[derive(Clone, Copy, Debug, Hash, PartialEq, Eq)]
-pub enum Engine {
-    /// GF(256) Standard Cauchy (`k + m <= 256`).
-    StandardCauchy,
-    /// GF(256) Good Cauchy (`k + m <= 255`), incremental streaming encode.
-    GoodCauchy,
-    /// GF(65536) incremental Tower Cauchy.
-    Tower,
-    /// GF(256) block-final additive FFT (`k + m <= 256`).
-    Gf8Afft,
-    /// GF(65536) block-final additive FFT (`k + m <= 65536`).
-    Gf16Afft,
-}
-
-impl Engine {
-    /// The field this engine codes over.
-    #[must_use]
-    pub const fn field(self) -> Field {
-        match self {
-            Engine::StandardCauchy | Engine::GoodCauchy | Engine::Gf8Afft => Field::Gf256,
-            Engine::Tower | Engine::Gf16Afft => Field::Gf65536,
-        }
-    }
-}
-
-/// A fully resolved codec geometry: which engine, and the block shape.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Profile {
-    engine: Engine,
-    k: usize,
-    m: usize,
-    symbol_len: usize,
-}
-
-impl Profile {
-    /// Assemble a profile from validated parts (internal; use
-    /// [`Profile::resolve`](crate::Profile::resolve) or
-    /// [`Profile::recommended`](crate::Profile::recommended)).
-    pub(crate) const fn from_parts(engine: Engine, k: usize, m: usize, symbol_len: usize) -> Self {
-        Self {
-            engine,
-            k,
-            m,
-            symbol_len,
-        }
-    }
-    /// The engine.
-    #[must_use]
-    pub const fn engine(&self) -> Engine {
-        self.engine
-    }
-    /// The field.
-    #[must_use]
-    pub const fn field(&self) -> Field {
-        self.engine.field()
-    }
-    /// Number of data symbols.
-    #[must_use]
-    pub const fn k(&self) -> usize {
-        self.k
-    }
-    /// Number of repair symbols.
-    #[must_use]
-    pub const fn m(&self) -> usize {
-        self.m
-    }
-    /// Codeword length `n = k + m`.
-    #[must_use]
-    pub const fn n(&self) -> usize {
-        self.k + self.m
-    }
-    /// Per-symbol byte length.
-    #[must_use]
-    pub const fn symbol_len(&self) -> usize {
-        self.symbol_len
-    }
-}
+use crate::transport::{PushOutcome, SymbolSink};
 
 /// Dimension accessors shared by every codec.
 pub trait Coded {
@@ -120,7 +28,7 @@ pub trait Coded {
 
 /// Incremental (streaming) encoder: data symbols are sendable immediately and
 /// each source arrival updates every repair. Implemented by GF(256) Good
-/// Cauchy and GF(65536) tower.
+/// Cauchy and GF(65536) Tower.
 pub trait IncrementalEncoder: Coded {
     /// Add one data symbol's contribution to every repair.
     fn feed(&mut self, index: usize, data: &[u8]) -> Result<(), EncodeError>;
@@ -134,7 +42,6 @@ pub trait IncrementalEncoder: Coded {
 
 /// Block-final encoder: all data present, compute every repair. A reusable
 /// [`Scratch`](BatchEncoder::Scratch) enables zero-alloc steady state.
-/// Implemented by GF(256) batch and GF(65536) additive-FFT.
 pub trait BatchEncoder: Coded {
     /// Reusable, caller-owned encode workspace (`()` where none is needed).
     type Scratch;
@@ -151,11 +58,13 @@ pub trait BatchEncoder: Coded {
         scratch: &mut Self::Scratch,
     ) -> Result<(), EncodeError>;
 }
+
 /// Block-final decoder: exactly `k` indexed symbols are submitted together and
 /// the `k` systematic symbols are reconstructed into caller-owned memory.
 ///
 /// Implementations retain no per-block receipt state. A reusable
-/// [`Scratch`](BatchDecoder::Scratch) keeps steady-state decoding allocation-free.
+/// [`Scratch`](BatchDecoder::Scratch) keeps steady-state decoding
+/// allocation-free.
 pub trait BatchDecoder: Coded {
     /// Reusable, caller-owned decode workspace.
     type Scratch;
@@ -180,8 +89,8 @@ pub trait BatchDecoder: Coded {
 /// come from [`SymbolSink`]; this trait adds progress accessors and the
 /// canonical reconstruct-into-buffer methods with a reusable scratch.
 pub trait Decoder: Coded + SymbolSink {
-    /// Reusable, caller-owned decode workspace (recipe cache / transform
-    /// scratch; `()` where none is needed).
+    /// Reusable, caller-owned decode workspace (recipe cache or transform
+    /// scratch).
     type Scratch;
     /// Allocate a scratch sized for this codec.
     fn scratch(&self) -> Self::Scratch;

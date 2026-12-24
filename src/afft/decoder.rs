@@ -1,163 +1,67 @@
 //! Payload-lazy additive-FFT erasure decoder.
 
-use std::sync::{Arc, LazyLock, OnceLock};
+use alloc::sync::Arc;
+use alloc::vec;
+use alloc::vec::Vec;
+
+use butterfly_fft::transform::TransformPlan;
+use fgf::Elem;
 
 use super::generator::generator_row;
-use super::locator::{ErasureLocator, LocatorScratch, SystematicLocators};
+use super::locator::{ErasureLocator, LocatorScratch};
+use super::profile::{Profile, zeroed_bytes};
 use super::recovery::{RecoveryScratch, recover_rows};
+use super::tables::LogExpHandle;
 use super::targeted::TargetedInverse;
-use butterfly_fft::core::kernel::xor_scaled_bytes_rows;
-
-use fgf::field::Elem as _;
-
+use super::{Field, resolve_plan};
 use crate::codec::{Coded, Decoder};
 use crate::error::{ConfigError, DecodeError};
-use crate::stream::{PushOutcome, SymbolSink};
+use crate::transport::{PushOutcome, SymbolSink};
 
-use super::profile::{Profile, zeroed_bytes};
-use super::{Field, TransformPlan};
+pub(crate) use super::crossover::targeted_max_missing;
 
-/// Erasure counts at or below this select the targeted dense solve instead of
-/// the full locator path, for the geometry `(k, transform_size, symbol_len)`.
-///
-/// Thin re-export of [`crate::afft::crossover::targeted_max_missing`], which
-/// owns the crossover model; both AFFT decoders dispatch on it and size their
-/// targeted-path buffers to it, so the dense solve cannot be driven wider than
-/// the threshold.
-pub use super::crossover::targeted_max_missing;
-
-/// GF(2^8) locators for the fixed systematic point set, shared process-wide.
-///
-/// These depend only on `(k, plan)` and not on the erasure pattern, so every
-/// decoder with the same geometry reuses one. The SRS-owned cache is locked
-/// internally and evicts at 32 entries.
-pub static GF8_LOCATORS: LazyLock<SystematicLocators<fgf::Gf8>> =
-    LazyLock::new(SystematicLocators::new);
-/// GF(2^16) locators for the fixed systematic point set, shared process-wide.
-///
-/// The GF(2^16) twin of [`GF8_LOCATORS`]; the two exist separately only because
-/// a `static` cannot be generic over the field.
-pub static GF16_LOCATORS: LazyLock<SystematicLocators<fgf::Gf16>> =
-    LazyLock::new(SystematicLocators::new);
-
-/// The shared systematic-locator cache for `F`.
-///
-/// `SystematicLocators` is generic but a `static` cannot be, so each supported
-/// field gets one and this resolves between them by type.
-pub fn systematic_locators<F: Field>() -> &'static SystematicLocators<F> {
-    let any: &dyn core::any::Any =
-        if core::any::TypeId::of::<F>() == core::any::TypeId::of::<fgf::Gf8>() {
-            &*GF8_LOCATORS
-        } else {
-            &*GF16_LOCATORS
-        };
-    any.downcast_ref()
-        .expect("afft::Field is implemented only for Gf8 and Gf16")
-}
-
-/// Lazy erasure decoder for [`super::SystematicEncoder`].
-///
-/// Receipt processing only validates, copies, and marks a dynamic bitmap. All
-/// transform work is deferred to finalization, which takes one of two paths:
-/// a dense solve against received repair rows for small erasure counts,
-/// otherwise SRS's Forney-style locator path.
+/// Lazy erasure decoder for [`super::encoder::SystematicEncoder`].
 #[derive(Clone, Debug)]
-pub struct LazyDecoderState<F: Field> {
-    profile: Profile<F>,
-    /// The evaluation-domain plan, resolved once from the shared cache.
-    plan: Arc<TransformPlan<F>>,
-    payloads: Vec<u8>,
-    received_bits: Vec<u64>,
+pub(crate) struct LazyDecoderState<F: Field> {
+    pub(crate) profile: Profile<F>,
+    pub(crate) plan: Arc<TransformPlan<F>>,
+    tables: LogExpHandle<F>,
+    pub(crate) payloads: Vec<u8>,
+    pub(crate) received_bits: Vec<u64>,
     distinct: usize,
     received: usize,
-    /// Locator for this geometry's systematic point set, resolved once.
-    ///
-    /// `SystematicLocators::get` builds its cache key by collecting the plan
-    /// basis into a `Vec`, so it allocates on every call — including hits.
-    /// Holding the `Arc` keeps the targeted finalize path allocation-free.
-    systematic_locator: OnceLock<Arc<ErasureLocator<F>>>,
-}
-
-/// Unstable inspection API, available only with feature `internals`.
-///
-/// Read-only: the receipt bitmap, the rank counters and the payload rows are
-/// consistent only as a set, so nothing here hands out a mutable borrow.
-#[cfg(feature = "internals")]
-impl<F: Field> LazyDecoderState<F> {
-    /// Validated geometry this decoder was constructed for.
-    #[must_use]
-    pub fn profile(&self) -> &Profile<F> {
-        &self.profile
-    }
-
-    /// The shared plan for the full `transform_size` evaluation domain.
-    #[must_use]
-    pub fn plan(&self) -> &Arc<TransformPlan<F>> {
-        &self.plan
-    }
-
-    /// Accepted payloads as `transform_size` rows of `symbol_len` bytes.
-    ///
-    /// Indexed by evaluation point, not by arrival order. Rows whose receipt
-    /// bit is clear — including every padding row past `n` — are zero or stale
-    /// and are meaningful only to the locator path, which treats them as erased.
-    #[must_use]
-    pub fn payloads(&self) -> &[u8] {
-        &self.payloads
-    }
-
-    /// Receipt bitmap over the `n` wire positions, packed 64 per word.
-    ///
-    /// Bit `i % 64` of word `i / 64` is position `i`; bits past `n` in the last
-    /// word are always clear.
-    #[must_use]
-    pub fn received_bits(&self) -> &[u64] {
-        &self.received_bits
-    }
-
-    /// The memoized systematic locator cell.
-    ///
-    /// Empty until [`decode_scratch`](Self::decode_scratch) or a targeted
-    /// finalize resolves it out of the process-wide cache.
-    #[must_use]
-    pub fn systematic_locator_cache(&self) -> &OnceLock<Arc<ErasureLocator<F>>> {
-        &self.systematic_locator
-    }
+    #[cfg(feature = "std")]
+    pub(crate) systematic_locator: std::sync::OnceLock<Arc<ErasureLocator<F>>>,
+    #[cfg(not(feature = "std"))]
+    pub(crate) systematic_locator: Arc<ErasureLocator<F>>,
 }
 
 /// Reusable workspace for allocation-free additive-FFT decoding.
 #[derive(Debug)]
-pub struct DecodeScratch<F: Field> {
-    k: usize,
-    m: usize,
-    symbol_len: usize,
-    transform_size: usize,
-    /// Widest erasure pattern the targeted buffers below are sized for; wider
-    /// patterns take the locator path by construction.
-    targeted_max: usize,
-    missing_data: Vec<usize>,
-    /// Full path: erasure map over the evaluation domain, plus SRS-owned
-    /// locator and recovery workspaces and the domain-sized buffers.
-    known: Vec<bool>,
-    locator: ErasureLocator<F>,
-    locator_scratch: LocatorScratch,
-    recovery: RecoveryScratch,
-    recovered: Vec<u8>,
-    /// Targeted path: the `r x k` generator rows, the `r x r` system and its
-    /// inverse, and the residual rows.
-    repair_indices: Vec<usize>,
-    generator: Vec<F::Elem>,
-    system: Vec<F::Elem>,
-    inverse: Vec<F::Elem>,
+pub(crate) struct DecodeScratch<F: Field> {
+    pub(crate) k: usize,
+    pub(crate) m: usize,
+    pub(crate) symbol_len: usize,
+    pub(crate) transform_size: usize,
+    pub(crate) targeted_max: usize,
+    pub(crate) missing_data: Vec<usize>,
+    pub(crate) known: Vec<bool>,
+    pub(crate) locator: ErasureLocator<F>,
+    pub(crate) locator_scratch: LocatorScratch,
+    pub(crate) recovery: RecoveryScratch,
+    pub(crate) recovered: Vec<u8>,
+    pub(crate) repair_indices: Vec<usize>,
+    pub(crate) generator: Vec<Elem<F>>,
+    pub(crate) system: Vec<Elem<F>>,
+    pub(crate) inverse: Vec<Elem<F>>,
     targeted_inverse: TargetedInverse<F>,
-    coefficients: Vec<F::Elem>,
-    residuals: Vec<u8>,
+    pub(crate) coefficients: Vec<Elem<F>>,
+    pub(crate) residuals: Vec<u8>,
 }
 
 impl<F: Field> DecodeScratch<F> {
-    /// Create empty scratch that is sized on first use.
     #[must_use]
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self {
             k: 0,
             m: 0,
@@ -187,151 +91,8 @@ impl<F: Field> Default for DecodeScratch<F> {
     }
 }
 
-/// Unstable inspection API, available only with feature `internals`.
-///
-/// Read-only except [`missing_data_mut`](Self::missing_data_mut): the buffer
-/// lengths are chosen against each other by
-/// [`LazyDecoderState::decode_scratch`], so handing out mutable slices would
-/// let a caller desynchronize them.
-#[cfg(feature = "internals")]
-impl<F: Field> DecodeScratch<F> {
-    /// Systematic dimension this scratch is sized for; `0` means never sized.
-    #[must_use]
-    pub fn k(&self) -> usize {
-        self.k
-    }
-
-    /// Repair count this scratch is sized for.
-    #[must_use]
-    pub fn m(&self) -> usize {
-        self.m
-    }
-
-    /// Per-symbol byte length this scratch is sized for.
-    #[must_use]
-    pub fn symbol_len(&self) -> usize {
-        self.symbol_len
-    }
-
-    /// Evaluation-domain size this scratch is sized for.
-    #[must_use]
-    pub fn transform_size(&self) -> usize {
-        self.transform_size
-    }
-
-    /// Widest erasure pattern this scratch can solve with the targeted path.
-    #[must_use]
-    pub fn targeted_max(&self) -> usize {
-        self.targeted_max
-    }
-
-    /// Data positions the pending finalize must reconstruct, ascending.
-    ///
-    /// Filled by `finalize_complete_into`; its length is what selects the
-    /// targeted or locator path.
-    #[must_use]
-    pub fn missing_data(&self) -> &[usize] {
-        &self.missing_data
-    }
-
-    /// Locator-path erasure map, indexed by evaluation point.
-    ///
-    /// `true` means the row was received. Domain points past `n` were never
-    /// transmitted and stay `false`.
-    #[must_use]
-    pub fn known(&self) -> &[bool] {
-        &self.known
-    }
-
-    /// SRS's erasure locator, recomputed from [`known`](Self::known) on every
-    /// locator-path finalize.
-    #[must_use]
-    pub fn locator(&self) -> &ErasureLocator<F> {
-        &self.locator
-    }
-
-    /// Exponent-domain workspace the locator recomputation borrows.
-    #[must_use]
-    pub fn locator_scratch(&self) -> &LocatorScratch {
-        &self.locator_scratch
-    }
-
-    /// Transform workspace SRS's row recovery borrows; grown on first use.
-    #[must_use]
-    pub fn recovery(&self) -> &RecoveryScratch {
-        &self.recovery
-    }
-
-    /// Reconstructed rows from the last finalize, `missing_data.len()` rows of
-    /// `symbol_len` bytes, before they are scattered into the output.
-    #[must_use]
-    pub fn recovered(&self) -> &[u8] {
-        &self.recovered
-    }
-
-    /// Targeted path: the received repair wire positions, ascending.
-    #[must_use]
-    pub fn repair_indices(&self) -> &[usize] {
-        &self.repair_indices
-    }
-
-    /// Targeted path: the `r x k` generator rows for those repair points, row
-    /// major, capacity `targeted_max * k`.
-    #[must_use]
-    pub fn generator(&self) -> &[F::Elem] {
-        &self.generator
-    }
-
-    /// Targeted path: the `r x r` submatrix of [`generator`](Self::generator)
-    /// at the missing columns.
-    #[must_use]
-    pub fn system(&self) -> &[F::Elem] {
-        &self.system
-    }
-
-    /// Targeted path: the inverse of [`system`](Self::system).
-    #[must_use]
-    pub fn inverse(&self) -> &[F::Elem] {
-        &self.inverse
-    }
-
-    /// Targeted path: the `r` field scalars of the row combination in flight.
-    #[must_use]
-    pub fn coefficients(&self) -> &[F::Elem] {
-        &self.coefficients
-    }
-
-    /// Targeted path: the repair rows with the surviving data folded out, `r`
-    /// rows of `symbol_len` bytes.
-    #[must_use]
-    pub fn residuals(&self) -> &[u8] {
-        &self.residuals
-    }
-
-    /// The missing-position list, mutably, to drive one finalize path directly.
-    ///
-    /// `finalize_locator_into` and `finalize_targeted_into` both read this list
-    /// instead of deriving it, so overwriting it is how a benchmark forces the
-    /// path `finalize_complete_into` would not have chosen. The caller must
-    /// keep the entries strictly ascending and below `k`, and must list exactly
-    /// the positions it wants written; the targeted path additionally requires
-    /// at most [`targeted_max`](Self::targeted_max) entries, because that is
-    /// the width its matrices were allocated for, and requires as many
-    /// received repair symbols as entries.
-    ///
-    /// Neither path sizes the scratch, so the scratch must come from
-    /// [`LazyDecoderState::decode_scratch`] for the same geometry.
-    pub fn missing_data_mut(&mut self) -> &mut Vec<usize> {
-        &mut self.missing_data
-    }
-}
-
 impl<F: Field> LazyDecoderState<F> {
-    /// Construct a decoder matching an additive-FFT encoder configuration.
-    ///
-    /// Fails with the same [`ConfigError`] variants as
-    /// [`SystematicEncoder::new`](super::SystematicEncoder::new).
-    pub fn new(k: usize, m: usize, symbol_len: usize) -> Result<Self, ConfigError> {
+    pub(crate) fn new(k: usize, m: usize, symbol_len: usize) -> Result<Self, ConfigError> {
         if k == 0 || m == 0 {
             return Err(ConfigError::ZeroDimension);
         }
@@ -343,10 +104,6 @@ impl<F: Field> LazyDecoderState<F> {
         }
         let cap = F::MAX_TRANSFORM_SIZE;
         let profile = Profile::new(k, m, symbol_len).ok_or(ConfigError::TooManySymbols { cap })?;
-        // Sized to the evaluation domain, not to `n`: the locator path hands
-        // this buffer straight to butterfly-fft as the received-rows domain, so the
-        // padding rows past `n` cost memory but save a full-domain copy and
-        // zeroing on every finalize. They are always erased, hence never read.
         let payloads = zeroed_bytes(profile.transform_size * symbol_len)
             .ok_or(ConfigError::TooManySymbols { cap })?;
         let bit_words = profile.n.div_ceil(64);
@@ -355,87 +112,82 @@ impl<F: Field> LazyDecoderState<F> {
             .try_reserve_exact(bit_words)
             .map_err(|_| ConfigError::TooManySymbols { cap })?;
         received_bits.resize(bit_words, 0);
-        let plan = TransformPlan::shared(profile.transform_size)
-            .map_err(|_| ConfigError::TooManySymbols { cap })?;
+        let plan = resolve_plan::<F>(profile.transform_size);
+        let tables = LogExpHandle::<F>::load();
+        #[cfg(not(feature = "std"))]
+        let systematic_locator = {
+            let known: Vec<bool> = (0..profile.transform_size)
+                .map(|index| index >= profile.k)
+                .collect();
+            Arc::new(ErasureLocator::new(&plan, &known, tables.get()))
+        };
         Ok(Self {
             profile,
             plan,
+            tables,
             payloads,
             received_bits,
             distinct: 0,
             received: 0,
-            systematic_locator: OnceLock::new(),
+            #[cfg(feature = "std")]
+            systematic_locator: std::sync::OnceLock::new(),
+            #[cfg(not(feature = "std"))]
+            systematic_locator,
         })
     }
 
-    /// Number of systematic symbols.
     #[must_use]
-    pub const fn k(&self) -> usize {
+    pub(crate) const fn k(&self) -> usize {
         self.profile.k
     }
 
-    /// Number of repair symbols.
     #[must_use]
-    pub const fn m(&self) -> usize {
+    pub(crate) const fn m(&self) -> usize {
         self.profile.m
     }
 
-    /// Number of transmitted symbols.
     #[must_use]
-    pub const fn n(&self) -> usize {
+    pub(crate) const fn n(&self) -> usize {
         self.profile.n
     }
 
-    /// Per-symbol byte length.
     #[must_use]
-    pub const fn symbol_len(&self) -> usize {
+    pub(crate) const fn symbol_len(&self) -> usize {
         self.profile.symbol_len
     }
 
-    /// Power-of-two plan size used for truncated systematic interpolation.
     #[must_use]
-    pub const fn padded_k(&self) -> usize {
+    pub(crate) const fn padded_k(&self) -> usize {
         self.profile.padded_k
     }
 
-    /// Full power-of-two transform domain size.
     #[must_use]
-    pub const fn transform_size(&self) -> usize {
+    pub(crate) const fn transform_size(&self) -> usize {
         self.profile.transform_size
     }
 
-    /// Number of distinct accepted symbols, capped at `k`.
     #[must_use]
-    pub const fn rank(&self) -> usize {
+    pub(crate) const fn rank(&self) -> usize {
         self.distinct
     }
 
-    /// Total pushes, including duplicates.
     #[must_use]
-    pub const fn received(&self) -> usize {
+    pub(crate) const fn received(&self) -> usize {
         self.received
     }
 
-    /// Whether a transmitted codeword position has been accepted.
     #[must_use]
-    pub fn has_symbol(&self, index: usize) -> bool {
+    pub(crate) fn has_symbol(&self, index: usize) -> bool {
         index < self.profile.n && self.bit(index)
     }
 
-    /// Clear receipt state for another block while retaining allocations.
-    pub fn reset(&mut self) {
+    pub(crate) fn reset(&mut self) {
         self.received_bits.fill(0);
         self.distinct = 0;
         self.received = 0;
     }
 
-    /// Validate and record one systematic or repair symbol.
-    pub fn push_symbol(&mut self, index: usize, symbol: &[u8]) -> Result<PushOutcome, DecodeError> {
-        self.push(index, symbol)
-    }
-
-    /// Reconstruct every systematic symbol without consuming the decoder.
-    pub fn finalize_ref(&self) -> Result<Vec<u8>, DecodeError> {
+    pub(crate) fn finalize_ref(&self) -> Result<Vec<u8>, DecodeError> {
         self.ensure_complete()?;
         let mut output = zeroed_bytes(self.profile.k * self.profile.symbol_len)
             .expect("profile validated output allocation size");
@@ -444,22 +196,23 @@ impl<F: Field> LazyDecoderState<F> {
         Ok(output)
     }
 
-    /// Allocate fully sized reusable decode scratch.
-    ///
-    /// Every buffer either path can need is sized here, so steady-state
-    /// finalization allocates nothing regardless of which path an erasure
-    /// pattern selects.
     #[must_use]
-    pub fn decode_scratch(&self) -> DecodeScratch<F> {
+    pub(crate) fn decode_scratch(&self) -> DecodeScratch<F> {
         let k = self.profile.k;
         let symbol_len = self.profile.symbol_len;
         let transform_size = self.profile.transform_size;
         let targeted = targeted_max_missing::<F>(k, transform_size, symbol_len).min(self.profile.m);
-
-        // Resolve the systematic locator now so the first targeted finalize does
-        // not build it under the allocation-free contract.
         let _ = self.systematic_locator();
-
+        // Pre-size recovery buffers when the locator path is reachable so even
+        // an unseen erasure pattern runs allocation-free after scratch warm-up.
+        let (recovery, recovered) = if targeted < self.profile.m {
+            (
+                RecoveryScratch::for_domain(transform_size * symbol_len),
+                vec![0u8; k * symbol_len],
+            )
+        } else {
+            (RecoveryScratch::new(), vec![0u8; targeted * symbol_len])
+        };
         DecodeScratch {
             k,
             m: self.profile.m,
@@ -470,28 +223,22 @@ impl<F: Field> LazyDecoderState<F> {
             known: vec![false; transform_size],
             locator: ErasureLocator::for_domain(transform_size),
             locator_scratch: LocatorScratch::for_domain(transform_size),
-            // Grown by the path that runs, not pre-sized for the widest case:
-            // a single-erasure finalize must not pay for domain-sized buffers
-            // it never reads.
-            recovery: RecoveryScratch::new(),
-            recovered: Vec::new(),
+            recovery,
+            recovered,
             repair_indices: Vec::with_capacity(targeted),
-            generator: vec![F::Elem::ZERO; targeted * k],
-            system: vec![F::Elem::ZERO; targeted * targeted],
-            inverse: vec![F::Elem::ZERO; targeted * targeted],
+            generator: vec![Elem::<F>::ZERO; targeted * k],
+            system: vec![Elem::<F>::ZERO; targeted * targeted],
+            inverse: vec![Elem::<F>::ZERO; targeted * targeted],
             targeted_inverse: TargetedInverse::new(targeted),
-            coefficients: vec![F::Elem::ZERO; targeted],
-            residuals: Vec::new(),
+            coefficients: vec![Elem::<F>::ZERO; targeted],
+            residuals: vec![0u8; targeted * symbol_len],
         }
     }
 
-    internals_pub! {
-    /// Size `scratch` on first use, or reject one built for another geometry.
-    ///
-    /// Unsized scratch (`k == 0`) is replaced wholesale; a geometry mismatch is
-    /// [`DecodeError::ScratchMismatch`] rather than a silent resize, so scratch
-    /// shared between two decoders cannot hide the mistake.
-    fn ensure_decode_scratch(&self, scratch: &mut DecodeScratch<F>) -> Result<(), DecodeError> {
+    pub(crate) fn ensure_decode_scratch(
+        &self,
+        scratch: &mut DecodeScratch<F>,
+    ) -> Result<(), DecodeError> {
         if scratch.k == 0 {
             *scratch = self.decode_scratch();
             return Ok(());
@@ -513,30 +260,21 @@ impl<F: Field> LazyDecoderState<F> {
         }
         Ok(())
     }
+
+    pub(crate) fn systematic_locator(&self) -> &Arc<ErasureLocator<F>> {
+        #[cfg(feature = "std")]
+        {
+            self.systematic_locator.get_or_init(|| {
+                super::locator::systematic_locators::<F>().get(&self.plan, self.profile.k)
+            })
+        }
+        #[cfg(not(feature = "std"))]
+        {
+            &self.systematic_locator
+        }
     }
 
-    internals_pub! {
-    /// The locator for this geometry's systematic point set.
-    ///
-    /// Resolved once per decoder from the process-wide cache, then held, so the
-    /// targeted finalize path never pays the cache lookup's key allocation.
-    fn systematic_locator(&self) -> &Arc<ErasureLocator<F>> {
-        self.systematic_locator.get_or_init(|| {
-            systematic_locators::<F>()
-                .get(&self.plan, self.profile.k)
-                .expect("systematic locator domain matches the profile transform")
-        })
-    }
-    }
-
-    internals_pub! {
-    /// Reconstruct every systematic symbol into `output`, picking the path.
-    ///
-    /// Copies the received data rows straight out of the payload buffer,
-    /// records the gaps in `scratch.missing_data`, and then dispatches on
-    /// the scratch's [`targeted_max`](DecodeScratch::targeted_max). Returns
-    /// early when nothing is missing.
-    fn finalize_complete_into(
+    pub(crate) fn finalize_complete_into(
         &self,
         output: &mut [u8],
         scratch: &mut DecodeScratch<F>,
@@ -562,20 +300,15 @@ impl<F: Field> LazyDecoderState<F> {
         }
         self.finalize_locator_into(output, scratch)
     }
-    }
 
-    internals_pub! {
-    /// Forney-style recovery over the whole evaluation domain.
-    ///
-    /// Fixed cost of three domain-sized transforms, so this is the path for
-    /// erasure counts where the dense solve would be worse.
-    fn finalize_locator_into(
+    pub(crate) fn finalize_locator_into(
         &self,
         output: &mut [u8],
         scratch: &mut DecodeScratch<F>,
     ) -> Result<(), DecodeError> {
         let symbol_len = self.profile.symbol_len;
         let plan = &self.plan;
+        let tables = self.tables.get();
         let DecodeScratch {
             missing_data,
             known,
@@ -586,7 +319,6 @@ impl<F: Field> LazyDecoderState<F> {
             ..
         } = scratch;
 
-        // Domain points beyond `n` were never transmitted and count as erased.
         known.fill(false);
         for wire_index in 0..self.profile.n {
             if self.bit(wire_index) {
@@ -594,10 +326,7 @@ impl<F: Field> LazyDecoderState<F> {
             }
         }
 
-        locator
-            .recompute(plan, known, locator_scratch)
-            .expect("locator domain matches the profile transform");
-
+        locator.recompute(plan, known, tables, locator_scratch);
         let recovered = fit(recovered, missing_data.len() * symbol_len);
         recover_rows(
             plan,
@@ -607,8 +336,7 @@ impl<F: Field> LazyDecoderState<F> {
             missing_data,
             recovery,
             recovered,
-        )
-        .expect("recovery geometry matches the profile");
+        );
 
         for (row, &data) in missing_data.iter().enumerate() {
             let destination = data * symbol_len;
@@ -617,16 +345,8 @@ impl<F: Field> LazyDecoderState<F> {
         }
         Ok(())
     }
-    }
 
-    internals_pub! {
-    /// Dense `r x r` solve against the received repair rows.
-    ///
-    /// Builds the generator rows for the repair points actually received,
-    /// inverts the submatrix at the missing columns, folds the surviving data
-    /// out of the repairs, and applies the inverse. Cost scales with `r`, not
-    /// with the domain, which is why it wins for small `r`.
-    fn finalize_targeted_into(
+    pub(crate) fn finalize_targeted_into(
         &self,
         output: &mut [u8],
         scratch: &mut DecodeScratch<F>,
@@ -635,6 +355,7 @@ impl<F: Field> LazyDecoderState<F> {
         let symbol_len = self.profile.symbol_len;
         let missing_count = scratch.missing_data.len();
         let plan = &self.plan;
+        let tables = self.tables.get();
 
         scratch.repair_indices.clear();
         scratch
@@ -650,6 +371,7 @@ impl<F: Field> LazyDecoderState<F> {
             generator_row(
                 plan,
                 locator,
+                tables,
                 point,
                 &mut generator[row * k..(row + 1) * k],
             );
@@ -684,7 +406,7 @@ impl<F: Field> LazyDecoderState<F> {
                 coefficients[row] = generator[row * k + data_index];
             }
             let source = data_index * symbol_len;
-            xor_scaled_bytes_rows::<F>(
+            fgf::ops::mul_add_scatter::<F>(
                 residuals,
                 symbol_len,
                 coefficients,
@@ -698,7 +420,7 @@ impl<F: Field> LazyDecoderState<F> {
                 coefficients[output_row] = inverse[output_row * missing_count + residual_row];
             }
             let source = residual_row * symbol_len;
-            xor_scaled_bytes_rows::<F>(
+            fgf::ops::mul_add_scatter::<F>(
                 recovered,
                 symbol_len,
                 coefficients,
@@ -706,19 +428,14 @@ impl<F: Field> LazyDecoderState<F> {
             );
         }
         for (row, &data_index) in scratch.missing_data.iter().enumerate() {
-            let destination = data_index * symbol_len;
+            let destination = data_idx_start(data_index, symbol_len);
             output[destination..destination + symbol_len]
                 .copy_from_slice(&recovered[row * symbol_len..(row + 1) * symbol_len]);
         }
         Ok(())
     }
-    }
 
-    internals_pub! {
-    /// Reject finalization until `k` distinct symbols have been accepted.
-    ///
-    /// Fails with [`DecodeError::InsufficientRank`] carrying the current rank.
-    fn ensure_complete(&self) -> Result<(), DecodeError> {
+    pub(crate) fn ensure_complete(&self) -> Result<(), DecodeError> {
         if self.distinct < self.profile.k {
             Err(DecodeError::InsufficientRank {
                 rank: self.distinct,
@@ -728,26 +445,19 @@ impl<F: Field> LazyDecoderState<F> {
             Ok(())
         }
     }
-    }
 
-    internals_pub! {
-    /// Read wire position `index` out of the receipt bitmap.
-    ///
-    /// Panics if `index` is past the bitmap, which covers `n` positions.
-    fn bit(&self, index: usize) -> bool {
+    pub(crate) fn bit(&self, index: usize) -> bool {
         self.received_bits[index / 64] & (1u64 << (index % 64)) != 0
     }
-    }
 
-    internals_pub! {
-    /// Mark wire position `index` as received.
-    ///
-    /// Idempotent, and does not touch the rank counters: callers pair it with
-    /// their own `distinct`/`received` bookkeeping.
     fn set_bit(&mut self, index: usize) {
         self.received_bits[index / 64] |= 1u64 << (index % 64);
     }
-    }
+}
+
+#[inline]
+fn data_idx_start(data_index: usize, symbol_len: usize) -> usize {
+    data_index * symbol_len
 }
 
 impl<F: Field> SymbolSink for LazyDecoderState<F> {
@@ -802,12 +512,15 @@ impl<F: Field> Coded for LazyDecoderState<F> {
     fn k(&self) -> usize {
         self.profile.k
     }
+
     fn m(&self) -> usize {
         self.profile.m
     }
+
     fn symbol_len(&self) -> usize {
         self.profile.symbol_len
     }
+
     fn n(&self) -> usize {
         self.profile.n
     }
@@ -832,40 +545,29 @@ impl<F: Field> Decoder for LazyDecoderState<F> {
         LazyDecoderState::reset(self);
     }
 
-    /// Reconstruct into a caller-provided `k * symbol_len` buffer, allocating a
-    /// throwaway transform scratch per call.
-    fn finalize_into(&mut self, output: &mut [u8]) -> Result<(), DecodeError> {
+    fn finalize_into(&mut self, out: &mut [u8]) -> Result<(), DecodeError> {
         let mut scratch = DecodeScratch::new();
-        self.finalize_into_with(output, &mut scratch)
+        self.finalize_into_with(out, &mut scratch)
     }
 
-    /// Reconstruct into a caller-provided buffer using reusable scratch.
-    ///
-    /// After the first sizing call the workspaces are reused without
-    /// reallocation.
     fn finalize_into_with(
         &mut self,
-        output: &mut [u8],
+        out: &mut [u8],
         scratch: &mut DecodeScratch<F>,
     ) -> Result<(), DecodeError> {
         self.ensure_complete()?;
         let expected = self.profile.k * self.profile.symbol_len;
-        if output.len() != expected {
+        if out.len() != expected {
             return Err(DecodeError::WrongOutputLen {
                 expected,
-                got: output.len(),
+                got: out.len(),
             });
         }
-        self.finalize_complete_into(output, scratch)
+        self.finalize_complete_into(out, scratch)
     }
 }
 
-/// Resize `buffer` to exactly `len` zeroed bytes, reusing its capacity.
-///
-/// Mirrors what the decode paths need: a buffer sized to the work at hand
-/// rather than to the widest case, so a single-erasure finalize never pays for
-/// a domain-sized allocation it will not read.
-pub fn fit(buffer: &mut Vec<u8>, len: usize) -> &mut [u8] {
+pub(crate) fn fit(buffer: &mut Vec<u8>, len: usize) -> &mut [u8] {
     buffer.clear();
     buffer.resize(len, 0);
     &mut buffer[..]

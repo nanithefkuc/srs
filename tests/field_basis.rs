@@ -1,90 +1,86 @@
-//! The finite-field bases SRS's wire format depends on.
-//!
-//! SRS delegates all field arithmetic to [`fgf`], but the *choice* of field
-//! representation is not an implementation detail: it fixes the on-wire encoding of
-//! every symbol and the coordinate sets of every coding matrix. An upstream change to
-//! any constant below silently makes new parity undecodable by old peers, with no
-//! compile error and no test failure anywhere else in the suite.
-//!
-//! These assertions replace the ad-hoc `const _: BaseElem = crate::gf65536::DELTA;`
-//! tripwire that lived in the hand-written GF(65536) SIMD backend before the fgf
-//! retarget.
+//! Frozen finite-field bases underpinning the `streaming-rs-codec` wire format.
 
-use fgf::field::Field as _;
-use fgf::{Gf8, Gf16, gf8, gf16};
+use fgf::binary::{AES, Polynomial, Rijndael16};
+use fgf::extension::ExtensionSpec as _;
+use fgf::{Elem, Field as _, FieldBuffer as _};
+use streaming_rs::wire::{Gf256, Gf65536};
 
 #[test]
-fn gf8_basis_is_the_aes_field() {
-    assert_eq!(gf8::REDUCTION_POLY, 0x11B, "GF(2^8) reduction polynomial");
-    assert_eq!(gf8::REDUCTION_LOW, 0x1B, "GF(2^8) reduction low byte");
-    assert_eq!(gf8::GENERATOR, gf8::Elem(0x03), "GF(2^8) generator");
-    assert_eq!(Gf8::BITS, 8);
-    assert_eq!(Gf8::BYTES, 1);
-    assert_eq!(Gf8::ORDER, 256);
+fn gf256_basis_is_the_aes_field() {
+    assert_eq!(
+        Polynomial::<AES>::POLY,
+        0x11B,
+        "GF(2^8) reduction polynomial"
+    );
+    assert_eq!(Elem::<Gf256>::GENERATOR, Elem::<Gf256>::from_raw(0x03));
+    assert_eq!(Gf256::DEGREE, 8);
+    assert_eq!(Gf256::BYTES, 1);
+    assert_eq!(Gf256::ORDER, 256);
 }
 
 #[test]
-fn gf8_generator_has_full_multiplicative_order() {
-    // 0x03 must generate all 255 nonzero elements, or Good Cauchy's coordinate sets
-    // collide and the matrix stops being MDS.
+fn gf256_generator_has_full_multiplicative_order() {
     let mut seen = [false; 256];
-    let mut value = gf8::Elem::ONE;
+    let mut value = Elem::<Gf256>::ONE;
     for _ in 0..255 {
-        assert!(
-            !seen[value.0 as usize],
-            "generator repeats before order 255"
-        );
-        seen[value.0 as usize] = true;
-        value = value.mul(gf8::GENERATOR);
+        assert!(!seen[value.to_raw() as usize]);
+        seen[value.to_raw() as usize] = true;
+        value = value.mul(Elem::<Gf256>::GENERATOR);
     }
-    assert_eq!(value, gf8::Elem::ONE, "generator order is not 255");
+    assert_eq!(value, Elem::<Gf256>::ONE);
 }
 
 #[test]
-fn gf16_basis_is_the_quadratic_tower_over_gf8() {
-    // u^2 + u + DELTA = 0 over GF(2^8). A flat primitive-polynomial GF(65536) would
-    // encode every element differently.
-    assert_eq!(gf16::DELTA, gf8::Elem(0x20), "GF(2^16) tower constant");
-    assert_eq!(gf16::GENERATOR, gf16::Elem(0x0108), "GF(2^16) generator");
-    assert_eq!(Gf16::BITS, 16);
-    assert_eq!(Gf16::BYTES, 2);
-    assert_eq!(Gf16::ORDER, 65536);
+fn gf65536_basis_is_the_quadratic_tower_over_gf256() {
+    let words: Vec<u64> = Rijndael16::RELATION.to_binary_words::<Gf256>().collect();
+    assert_eq!(words, vec![0x20, 0x01]);
+    assert_eq!(
+        Elem::<Gf65536>::GENERATOR,
+        Elem::<Gf65536>::from_raw(0x0108)
+    );
+    assert_eq!(Gf65536::DEGREE, 16);
+    assert_eq!(Gf65536::BYTES, 2);
+    assert_eq!(Gf65536::ORDER, 65_536);
 }
 
 #[test]
-fn gf16_wire_encoding_is_little_endian_component_order() {
-    // The two-byte wire element is [a, b] where the element is a + b*u: low byte first.
-    // Reversing it would swap the two interleaved base-field planes in every payload.
-    let value = gf16::Elem::from_components(gf8::Elem(0xAA), gf8::Elem(0xBB));
+fn gf65536_wire_encoding_is_little_endian_component_order() {
+    let value = Elem::<Gf65536>::from_components([
+        Elem::<Gf256>::from_raw(0xAA),
+        Elem::<Gf256>::from_raw(0xBB),
+    ]);
     assert_eq!(value.to_bytes(), [0xAA, 0xBB]);
     assert_eq!(value.to_raw(), 0xBBAA);
-    assert_eq!(gf16::Elem::from_bytes([0xAA, 0xBB]), value);
+    assert_eq!(Elem::<Gf65536>::from_bytes([0xAA, 0xBB]), value);
 
-    let (a, b) = value.components();
-    assert_eq!((a, b), (gf8::Elem(0xAA), gf8::Elem(0xBB)));
+    let [a, b] = value.to_components();
+    assert_eq!(
+        (a, b),
+        (Elem::<Gf256>::from_raw(0xAA), Elem::<Gf256>::from_raw(0xBB))
+    );
 }
 
 #[test]
-fn gf16_generator_has_full_multiplicative_order() {
-    // Order exactly 65535: Tower Cauchy uses g^i for the x-coordinates, so a shorter
-    // order would produce a duplicate coordinate and a singular submatrix.
-    assert_eq!(gf16::GENERATOR.pow(65_535), gf16::Elem::ONE);
-    for factor in [3u64, 5, 17, 257] {
-        // 65535 = 3 * 5 * 17 * 257; g^(65535/p) != 1 for every prime factor p.
+fn gf65536_generator_has_full_multiplicative_order() {
+    assert_eq!(Elem::<Gf65536>::GENERATOR.pow(65_535), Elem::<Gf65536>::ONE);
+    for factor in [3u128, 5, 17, 257] {
         assert_ne!(
-            gf16::GENERATOR.pow(65_535 / factor),
-            gf16::Elem::ONE,
-            "generator order divides 65535/{factor}"
+            Elem::<Gf65536>::GENERATOR.pow(65_535 / factor),
+            Elem::<Gf65536>::ONE
         );
     }
 }
 
 #[test]
 fn inversion_is_total() {
-    // SRS's Cauchy inverse and batch-inversion paths rely on inv(0) == 0 rather than
-    // branching on zero; a panicking or UB-on-zero upstream would be a silent hazard.
-    assert_eq!(gf8::Elem::ZERO.inv(), gf8::Elem::ZERO);
-    assert_eq!(gf16::Elem::ZERO.inv(), gf16::Elem::ZERO);
-    assert_eq!(gf8::Elem(0x57).div(gf8::Elem::ZERO), gf8::Elem::ZERO);
-    assert_eq!(gf16::Elem(0x1234).div(gf16::Elem::ZERO), gf16::Elem::ZERO);
+    assert_eq!(Elem::<Gf256>::ZERO.inv(), Elem::<Gf256>::ZERO);
+    assert_eq!(Elem::<Gf65536>::ZERO.inv(), Elem::<Gf65536>::ZERO);
+    assert_eq!(
+        Elem::<Gf256>::from_raw(0x57).div(Elem::<Gf256>::ZERO),
+        Elem::<Gf256>::ZERO
+    );
+    assert_eq!(
+        Elem::<Gf65536>::from_raw(0x1234).div(Elem::<Gf65536>::ZERO),
+        Elem::<Gf65536>::ZERO
+    );
 }

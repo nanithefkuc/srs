@@ -1,0 +1,1274 @@
+pub mod streaming_rs
+pub mod streaming_rs::codec
+pub trait streaming_rs::codec::BatchDecoder: streaming_rs::codec::Coded
+pub type streaming_rs::codec::BatchDecoder::Scratch
+pub fn streaming_rs::codec::BatchDecoder::decode_into(&mut self, &[(usize, &[u8])], &mut [u8]) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::codec::BatchDecoder::decode_into_with(&mut self, &[(usize, &[u8])], &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::codec::BatchDecoder::scratch(&self) -> Self::Scratch
+impl streaming_rs::codec::BatchDecoder for streaming_rs::decode::AnyBatchDecoder
+pub type streaming_rs::decode::AnyBatchDecoder::Scratch = streaming_rs::decode::AnyBatchDecodeScratch
+pub fn streaming_rs::decode::AnyBatchDecoder::decode_into(&mut self, &[(usize, &[u8])], &mut [u8]) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::AnyBatchDecoder::decode_into_with(&mut self, &[(usize, &[u8])], &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::AnyBatchDecoder::scratch(&self) -> Self::Scratch
+impl streaming_rs::codec::BatchDecoder for streaming_rs::decode::Gf16AfftBatchDecoder
+pub type streaming_rs::decode::Gf16AfftBatchDecoder::Scratch = streaming_rs::decode::Gf16AfftBatchDecodeScratch
+pub fn streaming_rs::decode::Gf16AfftBatchDecoder::decode_into(&mut self, &[(usize, &[u8])], &mut [u8]) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::Gf16AfftBatchDecoder::decode_into_with(&mut self, &[(usize, &[u8])], &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::Gf16AfftBatchDecoder::scratch(&self) -> Self::Scratch
+impl streaming_rs::codec::BatchDecoder for streaming_rs::decode::Gf8AfftBatchDecoder
+pub type streaming_rs::decode::Gf8AfftBatchDecoder::Scratch = streaming_rs::decode::Gf8AfftBatchDecodeScratch
+pub fn streaming_rs::decode::Gf8AfftBatchDecoder::decode_into(&mut self, &[(usize, &[u8])], &mut [u8]) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::Gf8AfftBatchDecoder::decode_into_with(&mut self, &[(usize, &[u8])], &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::Gf8AfftBatchDecoder::scratch(&self) -> Self::Scratch
+impl streaming_rs::codec::BatchDecoder for streaming_rs::decode::GoodCauchyBatchDecoder
+pub type streaming_rs::decode::GoodCauchyBatchDecoder::Scratch = streaming_rs::decode::CauchyDecodeScratch
+pub fn streaming_rs::decode::GoodCauchyBatchDecoder::decode_into(&mut self, &[(usize, &[u8])], &mut [u8]) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::GoodCauchyBatchDecoder::decode_into_with(&mut self, &[(usize, &[u8])], &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::GoodCauchyBatchDecoder::scratch(&self) -> Self::Scratch
+impl streaming_rs::codec::BatchDecoder for streaming_rs::decode::StandardCauchyBatchDecoder
+pub type streaming_rs::decode::StandardCauchyBatchDecoder::Scratch = streaming_rs::decode::CauchyDecodeScratch
+pub fn streaming_rs::decode::StandardCauchyBatchDecoder::decode_into(&mut self, &[(usize, &[u8])], &mut [u8]) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::StandardCauchyBatchDecoder::decode_into_with(&mut self, &[(usize, &[u8])], &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::StandardCauchyBatchDecoder::scratch(&self) -> Self::Scratch
+impl<T: streaming_rs::codec::Decoder> streaming_rs::codec::BatchDecoder for T
+pub type T::Scratch = <T as streaming_rs::codec::Decoder>::Scratch
+pub fn T::decode_into(&mut self, &[(usize, &[u8])], &mut [u8]) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn T::decode_into_with(&mut self, &[(usize, &[u8])], &mut [u8], &mut <T as streaming_rs::codec::BatchDecoder>::Scratch) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn T::scratch(&self) -> <T as streaming_rs::codec::BatchDecoder>::Scratch
+pub trait streaming_rs::codec::BatchEncoder: streaming_rs::codec::Coded
+pub type streaming_rs::codec::BatchEncoder::Scratch
+pub fn streaming_rs::codec::BatchEncoder::encode_into(&self, &[u8], &mut [u8]) -> core::result::Result<(), streaming_rs::error::EncodeError>
+pub fn streaming_rs::codec::BatchEncoder::encode_into_with(&self, &[u8], &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::EncodeError>
+pub fn streaming_rs::codec::BatchEncoder::scratch(&self) -> Self::Scratch
+impl streaming_rs::codec::BatchEncoder for streaming_rs::encode::AnyBatchEncoder
+pub type streaming_rs::encode::AnyBatchEncoder::Scratch = streaming_rs::encode::AnyEncodeScratch
+pub fn streaming_rs::encode::AnyBatchEncoder::encode_into(&self, &[u8], &mut [u8]) -> core::result::Result<(), streaming_rs::error::EncodeError>
+pub fn streaming_rs::encode::AnyBatchEncoder::encode_into_with(&self, &[u8], &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::EncodeError>
+pub fn streaming_rs::encode::AnyBatchEncoder::scratch(&self) -> Self::Scratch
+impl streaming_rs::codec::BatchEncoder for streaming_rs::encode::Gf16AfftEncoder
+pub type streaming_rs::encode::Gf16AfftEncoder::Scratch = streaming_rs::encode::AfftEncodeScratch
+pub fn streaming_rs::encode::Gf16AfftEncoder::encode_into(&self, &[u8], &mut [u8]) -> core::result::Result<(), streaming_rs::error::EncodeError>
+pub fn streaming_rs::encode::Gf16AfftEncoder::encode_into_with(&self, &[u8], &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::EncodeError>
+pub fn streaming_rs::encode::Gf16AfftEncoder::scratch(&self) -> Self::Scratch
+impl streaming_rs::codec::BatchEncoder for streaming_rs::encode::Gf8AfftEncoder
+pub type streaming_rs::encode::Gf8AfftEncoder::Scratch = streaming_rs::encode::AfftEncodeScratch
+pub fn streaming_rs::encode::Gf8AfftEncoder::encode_into(&self, &[u8], &mut [u8]) -> core::result::Result<(), streaming_rs::error::EncodeError>
+pub fn streaming_rs::encode::Gf8AfftEncoder::encode_into_with(&self, &[u8], &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::EncodeError>
+pub fn streaming_rs::encode::Gf8AfftEncoder::scratch(&self) -> Self::Scratch
+impl streaming_rs::codec::BatchEncoder for streaming_rs::encode::GoodCauchyBatchEncoder
+pub type streaming_rs::encode::GoodCauchyBatchEncoder::Scratch = ()
+pub fn streaming_rs::encode::GoodCauchyBatchEncoder::encode_into(&self, &[u8], &mut [u8]) -> core::result::Result<(), streaming_rs::error::EncodeError>
+pub fn streaming_rs::encode::GoodCauchyBatchEncoder::encode_into_with(&self, &[u8], &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::EncodeError>
+pub fn streaming_rs::encode::GoodCauchyBatchEncoder::scratch(&self)
+impl streaming_rs::codec::BatchEncoder for streaming_rs::encode::StandardCauchyBatchEncoder
+pub type streaming_rs::encode::StandardCauchyBatchEncoder::Scratch = ()
+pub fn streaming_rs::encode::StandardCauchyBatchEncoder::encode_into(&self, &[u8], &mut [u8]) -> core::result::Result<(), streaming_rs::error::EncodeError>
+pub fn streaming_rs::encode::StandardCauchyBatchEncoder::encode_into_with(&self, &[u8], &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::EncodeError>
+pub fn streaming_rs::encode::StandardCauchyBatchEncoder::scratch(&self)
+pub trait streaming_rs::codec::Coded
+pub fn streaming_rs::codec::Coded::k(&self) -> usize
+pub fn streaming_rs::codec::Coded::m(&self) -> usize
+pub fn streaming_rs::codec::Coded::n(&self) -> usize
+pub fn streaming_rs::codec::Coded::symbol_len(&self) -> usize
+impl streaming_rs::codec::Coded for streaming_rs::decode::AnyBatchDecoder
+pub fn streaming_rs::decode::AnyBatchDecoder::k(&self) -> usize
+pub fn streaming_rs::decode::AnyBatchDecoder::m(&self) -> usize
+pub fn streaming_rs::decode::AnyBatchDecoder::n(&self) -> usize
+pub fn streaming_rs::decode::AnyBatchDecoder::symbol_len(&self) -> usize
+impl streaming_rs::codec::Coded for streaming_rs::decode::AnyDecoder
+pub fn streaming_rs::decode::AnyDecoder::k(&self) -> usize
+pub fn streaming_rs::decode::AnyDecoder::m(&self) -> usize
+pub fn streaming_rs::decode::AnyDecoder::n(&self) -> usize
+pub fn streaming_rs::decode::AnyDecoder::symbol_len(&self) -> usize
+impl streaming_rs::codec::Coded for streaming_rs::decode::Gf16AfftBatchDecoder
+pub fn streaming_rs::decode::Gf16AfftBatchDecoder::k(&self) -> usize
+pub fn streaming_rs::decode::Gf16AfftBatchDecoder::m(&self) -> usize
+pub fn streaming_rs::decode::Gf16AfftBatchDecoder::n(&self) -> usize
+pub fn streaming_rs::decode::Gf16AfftBatchDecoder::symbol_len(&self) -> usize
+impl streaming_rs::codec::Coded for streaming_rs::decode::Gf16AfftDecoder
+pub fn streaming_rs::decode::Gf16AfftDecoder::k(&self) -> usize
+pub fn streaming_rs::decode::Gf16AfftDecoder::m(&self) -> usize
+pub fn streaming_rs::decode::Gf16AfftDecoder::n(&self) -> usize
+pub fn streaming_rs::decode::Gf16AfftDecoder::symbol_len(&self) -> usize
+impl streaming_rs::codec::Coded for streaming_rs::decode::Gf8AfftBatchDecoder
+pub fn streaming_rs::decode::Gf8AfftBatchDecoder::k(&self) -> usize
+pub fn streaming_rs::decode::Gf8AfftBatchDecoder::m(&self) -> usize
+pub fn streaming_rs::decode::Gf8AfftBatchDecoder::n(&self) -> usize
+pub fn streaming_rs::decode::Gf8AfftBatchDecoder::symbol_len(&self) -> usize
+impl streaming_rs::codec::Coded for streaming_rs::decode::Gf8AfftDecoder
+pub fn streaming_rs::decode::Gf8AfftDecoder::k(&self) -> usize
+pub fn streaming_rs::decode::Gf8AfftDecoder::m(&self) -> usize
+pub fn streaming_rs::decode::Gf8AfftDecoder::n(&self) -> usize
+pub fn streaming_rs::decode::Gf8AfftDecoder::symbol_len(&self) -> usize
+impl streaming_rs::codec::Coded for streaming_rs::decode::GoodCauchyBatchDecoder
+pub fn streaming_rs::decode::GoodCauchyBatchDecoder::k(&self) -> usize
+pub fn streaming_rs::decode::GoodCauchyBatchDecoder::m(&self) -> usize
+pub fn streaming_rs::decode::GoodCauchyBatchDecoder::n(&self) -> usize
+pub fn streaming_rs::decode::GoodCauchyBatchDecoder::symbol_len(&self) -> usize
+impl streaming_rs::codec::Coded for streaming_rs::decode::GoodCauchyDecoder
+pub fn streaming_rs::decode::GoodCauchyDecoder::k(&self) -> usize
+pub fn streaming_rs::decode::GoodCauchyDecoder::m(&self) -> usize
+pub fn streaming_rs::decode::GoodCauchyDecoder::n(&self) -> usize
+pub fn streaming_rs::decode::GoodCauchyDecoder::symbol_len(&self) -> usize
+impl streaming_rs::codec::Coded for streaming_rs::decode::StandardCauchyBatchDecoder
+pub fn streaming_rs::decode::StandardCauchyBatchDecoder::k(&self) -> usize
+pub fn streaming_rs::decode::StandardCauchyBatchDecoder::m(&self) -> usize
+pub fn streaming_rs::decode::StandardCauchyBatchDecoder::n(&self) -> usize
+pub fn streaming_rs::decode::StandardCauchyBatchDecoder::symbol_len(&self) -> usize
+impl streaming_rs::codec::Coded for streaming_rs::decode::StandardCauchyDecoder
+pub fn streaming_rs::decode::StandardCauchyDecoder::k(&self) -> usize
+pub fn streaming_rs::decode::StandardCauchyDecoder::m(&self) -> usize
+pub fn streaming_rs::decode::StandardCauchyDecoder::n(&self) -> usize
+pub fn streaming_rs::decode::StandardCauchyDecoder::symbol_len(&self) -> usize
+impl streaming_rs::codec::Coded for streaming_rs::decode::TowerDecoder
+pub fn streaming_rs::decode::TowerDecoder::k(&self) -> usize
+pub fn streaming_rs::decode::TowerDecoder::m(&self) -> usize
+pub fn streaming_rs::decode::TowerDecoder::n(&self) -> usize
+pub fn streaming_rs::decode::TowerDecoder::symbol_len(&self) -> usize
+impl streaming_rs::codec::Coded for streaming_rs::encode::AnyBatchEncoder
+pub fn streaming_rs::encode::AnyBatchEncoder::k(&self) -> usize
+pub fn streaming_rs::encode::AnyBatchEncoder::m(&self) -> usize
+pub fn streaming_rs::encode::AnyBatchEncoder::n(&self) -> usize
+pub fn streaming_rs::encode::AnyBatchEncoder::symbol_len(&self) -> usize
+impl streaming_rs::codec::Coded for streaming_rs::encode::AnyIncrementalEncoder
+pub fn streaming_rs::encode::AnyIncrementalEncoder::k(&self) -> usize
+pub fn streaming_rs::encode::AnyIncrementalEncoder::m(&self) -> usize
+pub fn streaming_rs::encode::AnyIncrementalEncoder::n(&self) -> usize
+pub fn streaming_rs::encode::AnyIncrementalEncoder::symbol_len(&self) -> usize
+impl streaming_rs::codec::Coded for streaming_rs::encode::Gf16AfftEncoder
+pub fn streaming_rs::encode::Gf16AfftEncoder::k(&self) -> usize
+pub fn streaming_rs::encode::Gf16AfftEncoder::m(&self) -> usize
+pub fn streaming_rs::encode::Gf16AfftEncoder::n(&self) -> usize
+pub fn streaming_rs::encode::Gf16AfftEncoder::symbol_len(&self) -> usize
+impl streaming_rs::codec::Coded for streaming_rs::encode::Gf8AfftEncoder
+pub fn streaming_rs::encode::Gf8AfftEncoder::k(&self) -> usize
+pub fn streaming_rs::encode::Gf8AfftEncoder::m(&self) -> usize
+pub fn streaming_rs::encode::Gf8AfftEncoder::n(&self) -> usize
+pub fn streaming_rs::encode::Gf8AfftEncoder::symbol_len(&self) -> usize
+impl streaming_rs::codec::Coded for streaming_rs::encode::GoodCauchyBatchEncoder
+pub fn streaming_rs::encode::GoodCauchyBatchEncoder::k(&self) -> usize
+pub fn streaming_rs::encode::GoodCauchyBatchEncoder::m(&self) -> usize
+pub fn streaming_rs::encode::GoodCauchyBatchEncoder::n(&self) -> usize
+pub fn streaming_rs::encode::GoodCauchyBatchEncoder::symbol_len(&self) -> usize
+impl streaming_rs::codec::Coded for streaming_rs::encode::GoodCauchyIncrementalEncoder
+pub fn streaming_rs::encode::GoodCauchyIncrementalEncoder::k(&self) -> usize
+pub fn streaming_rs::encode::GoodCauchyIncrementalEncoder::m(&self) -> usize
+pub fn streaming_rs::encode::GoodCauchyIncrementalEncoder::n(&self) -> usize
+pub fn streaming_rs::encode::GoodCauchyIncrementalEncoder::symbol_len(&self) -> usize
+impl streaming_rs::codec::Coded for streaming_rs::encode::StandardCauchyBatchEncoder
+pub fn streaming_rs::encode::StandardCauchyBatchEncoder::k(&self) -> usize
+pub fn streaming_rs::encode::StandardCauchyBatchEncoder::m(&self) -> usize
+pub fn streaming_rs::encode::StandardCauchyBatchEncoder::n(&self) -> usize
+pub fn streaming_rs::encode::StandardCauchyBatchEncoder::symbol_len(&self) -> usize
+impl streaming_rs::codec::Coded for streaming_rs::encode::TowerIncrementalEncoder
+pub fn streaming_rs::encode::TowerIncrementalEncoder::k(&self) -> usize
+pub fn streaming_rs::encode::TowerIncrementalEncoder::m(&self) -> usize
+pub fn streaming_rs::encode::TowerIncrementalEncoder::n(&self) -> usize
+pub fn streaming_rs::encode::TowerIncrementalEncoder::symbol_len(&self) -> usize
+pub trait streaming_rs::codec::Decoder: streaming_rs::codec::Coded + streaming_rs::transport::SymbolSink
+pub type streaming_rs::codec::Decoder::Scratch
+pub fn streaming_rs::codec::Decoder::finalize_into(&mut self, &mut [u8]) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::codec::Decoder::finalize_into_with(&mut self, &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::codec::Decoder::rank(&self) -> usize
+pub fn streaming_rs::codec::Decoder::received(&self) -> usize
+pub fn streaming_rs::codec::Decoder::reset(&mut self)
+pub fn streaming_rs::codec::Decoder::scratch(&self) -> Self::Scratch
+impl streaming_rs::codec::Decoder for streaming_rs::decode::AnyDecoder
+pub type streaming_rs::decode::AnyDecoder::Scratch = streaming_rs::decode::AnyDecodeScratch
+pub fn streaming_rs::decode::AnyDecoder::finalize_into(&mut self, &mut [u8]) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::AnyDecoder::finalize_into_with(&mut self, &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::AnyDecoder::rank(&self) -> usize
+pub fn streaming_rs::decode::AnyDecoder::received(&self) -> usize
+pub fn streaming_rs::decode::AnyDecoder::reset(&mut self)
+pub fn streaming_rs::decode::AnyDecoder::scratch(&self) -> Self::Scratch
+impl streaming_rs::codec::Decoder for streaming_rs::decode::Gf16AfftDecoder
+pub type streaming_rs::decode::Gf16AfftDecoder::Scratch = streaming_rs::decode::Gf16AfftDecodeScratch
+pub fn streaming_rs::decode::Gf16AfftDecoder::finalize_into(&mut self, &mut [u8]) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::Gf16AfftDecoder::finalize_into_with(&mut self, &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::Gf16AfftDecoder::rank(&self) -> usize
+pub fn streaming_rs::decode::Gf16AfftDecoder::received(&self) -> usize
+pub fn streaming_rs::decode::Gf16AfftDecoder::reset(&mut self)
+pub fn streaming_rs::decode::Gf16AfftDecoder::scratch(&self) -> Self::Scratch
+impl streaming_rs::codec::Decoder for streaming_rs::decode::Gf8AfftDecoder
+pub type streaming_rs::decode::Gf8AfftDecoder::Scratch = streaming_rs::decode::Gf8AfftDecodeScratch
+pub fn streaming_rs::decode::Gf8AfftDecoder::finalize_into(&mut self, &mut [u8]) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::Gf8AfftDecoder::finalize_into_with(&mut self, &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::Gf8AfftDecoder::rank(&self) -> usize
+pub fn streaming_rs::decode::Gf8AfftDecoder::received(&self) -> usize
+pub fn streaming_rs::decode::Gf8AfftDecoder::reset(&mut self)
+pub fn streaming_rs::decode::Gf8AfftDecoder::scratch(&self) -> Self::Scratch
+impl streaming_rs::codec::Decoder for streaming_rs::decode::GoodCauchyDecoder
+pub type streaming_rs::decode::GoodCauchyDecoder::Scratch = streaming_rs::decode::RecipeCache
+pub fn streaming_rs::decode::GoodCauchyDecoder::finalize_into(&mut self, &mut [u8]) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::GoodCauchyDecoder::finalize_into_with(&mut self, &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::GoodCauchyDecoder::rank(&self) -> usize
+pub fn streaming_rs::decode::GoodCauchyDecoder::received(&self) -> usize
+pub fn streaming_rs::decode::GoodCauchyDecoder::reset(&mut self)
+pub fn streaming_rs::decode::GoodCauchyDecoder::scratch(&self) -> Self::Scratch
+impl streaming_rs::codec::Decoder for streaming_rs::decode::StandardCauchyDecoder
+pub type streaming_rs::decode::StandardCauchyDecoder::Scratch = streaming_rs::decode::RecipeCache
+pub fn streaming_rs::decode::StandardCauchyDecoder::finalize_into(&mut self, &mut [u8]) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::StandardCauchyDecoder::finalize_into_with(&mut self, &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::StandardCauchyDecoder::rank(&self) -> usize
+pub fn streaming_rs::decode::StandardCauchyDecoder::received(&self) -> usize
+pub fn streaming_rs::decode::StandardCauchyDecoder::reset(&mut self)
+pub fn streaming_rs::decode::StandardCauchyDecoder::scratch(&self) -> Self::Scratch
+impl streaming_rs::codec::Decoder for streaming_rs::decode::TowerDecoder
+pub type streaming_rs::decode::TowerDecoder::Scratch = streaming_rs::decode::TowerDecodeScratch
+pub fn streaming_rs::decode::TowerDecoder::finalize_into(&mut self, &mut [u8]) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::TowerDecoder::finalize_into_with(&mut self, &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::TowerDecoder::rank(&self) -> usize
+pub fn streaming_rs::decode::TowerDecoder::received(&self) -> usize
+pub fn streaming_rs::decode::TowerDecoder::reset(&mut self)
+pub fn streaming_rs::decode::TowerDecoder::scratch(&self) -> Self::Scratch
+pub trait streaming_rs::codec::IncrementalEncoder: streaming_rs::codec::Coded
+pub fn streaming_rs::codec::IncrementalEncoder::fed_count(&self) -> usize
+pub fn streaming_rs::codec::IncrementalEncoder::feed(&mut self, usize, &[u8]) -> core::result::Result<(), streaming_rs::error::EncodeError>
+pub fn streaming_rs::codec::IncrementalEncoder::repair(&self, usize) -> core::result::Result<&[u8], streaming_rs::error::EncodeError>
+pub fn streaming_rs::codec::IncrementalEncoder::reset(&mut self)
+impl streaming_rs::codec::IncrementalEncoder for streaming_rs::encode::AnyIncrementalEncoder
+pub fn streaming_rs::encode::AnyIncrementalEncoder::fed_count(&self) -> usize
+pub fn streaming_rs::encode::AnyIncrementalEncoder::feed(&mut self, usize, &[u8]) -> core::result::Result<(), streaming_rs::error::EncodeError>
+pub fn streaming_rs::encode::AnyIncrementalEncoder::repair(&self, usize) -> core::result::Result<&[u8], streaming_rs::error::EncodeError>
+pub fn streaming_rs::encode::AnyIncrementalEncoder::reset(&mut self)
+impl streaming_rs::codec::IncrementalEncoder for streaming_rs::encode::GoodCauchyIncrementalEncoder
+pub fn streaming_rs::encode::GoodCauchyIncrementalEncoder::fed_count(&self) -> usize
+pub fn streaming_rs::encode::GoodCauchyIncrementalEncoder::feed(&mut self, usize, &[u8]) -> core::result::Result<(), streaming_rs::error::EncodeError>
+pub fn streaming_rs::encode::GoodCauchyIncrementalEncoder::repair(&self, usize) -> core::result::Result<&[u8], streaming_rs::error::EncodeError>
+pub fn streaming_rs::encode::GoodCauchyIncrementalEncoder::reset(&mut self)
+impl streaming_rs::codec::IncrementalEncoder for streaming_rs::encode::TowerIncrementalEncoder
+pub fn streaming_rs::encode::TowerIncrementalEncoder::fed_count(&self) -> usize
+pub fn streaming_rs::encode::TowerIncrementalEncoder::feed(&mut self, usize, &[u8]) -> core::result::Result<(), streaming_rs::error::EncodeError>
+pub fn streaming_rs::encode::TowerIncrementalEncoder::repair(&self, usize) -> core::result::Result<&[u8], streaming_rs::error::EncodeError>
+pub fn streaming_rs::encode::TowerIncrementalEncoder::reset(&mut self)
+pub mod streaming_rs::decode
+pub enum streaming_rs::decode::AnyBatchDecodeScratch
+pub streaming_rs::decode::AnyBatchDecodeScratch::Cauchy(streaming_rs::decode::CauchyDecodeScratch)
+pub streaming_rs::decode::AnyBatchDecodeScratch::Gf16Afft(streaming_rs::decode::Gf16AfftBatchDecodeScratch)
+pub streaming_rs::decode::AnyBatchDecodeScratch::Gf8Afft(streaming_rs::decode::Gf8AfftBatchDecodeScratch)
+pub streaming_rs::decode::AnyBatchDecodeScratch::Tower(streaming_rs::decode::TowerDecodeScratch)
+impl core::marker::Freeze for streaming_rs::decode::AnyBatchDecodeScratch
+impl core::marker::Send for streaming_rs::decode::AnyBatchDecodeScratch
+impl core::marker::Sync for streaming_rs::decode::AnyBatchDecodeScratch
+impl core::marker::Unpin for streaming_rs::decode::AnyBatchDecodeScratch
+impl core::marker::UnsafeUnpin for streaming_rs::decode::AnyBatchDecodeScratch
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::decode::AnyBatchDecodeScratch
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::decode::AnyBatchDecodeScratch
+pub enum streaming_rs::decode::AnyBatchDecoder
+pub streaming_rs::decode::AnyBatchDecoder::Gf16Afft(streaming_rs::decode::Gf16AfftBatchDecoder)
+pub streaming_rs::decode::AnyBatchDecoder::Gf8Afft(streaming_rs::decode::Gf8AfftBatchDecoder)
+pub streaming_rs::decode::AnyBatchDecoder::GoodCauchy(streaming_rs::decode::GoodCauchyBatchDecoder)
+pub streaming_rs::decode::AnyBatchDecoder::StandardCauchy(streaming_rs::decode::StandardCauchyBatchDecoder)
+pub streaming_rs::decode::AnyBatchDecoder::Tower(streaming_rs::decode::TowerDecoder)
+impl streaming_rs::codec::BatchDecoder for streaming_rs::decode::AnyBatchDecoder
+pub type streaming_rs::decode::AnyBatchDecoder::Scratch = streaming_rs::decode::AnyBatchDecodeScratch
+pub fn streaming_rs::decode::AnyBatchDecoder::decode_into(&mut self, &[(usize, &[u8])], &mut [u8]) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::AnyBatchDecoder::decode_into_with(&mut self, &[(usize, &[u8])], &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::AnyBatchDecoder::scratch(&self) -> Self::Scratch
+impl streaming_rs::codec::Coded for streaming_rs::decode::AnyBatchDecoder
+pub fn streaming_rs::decode::AnyBatchDecoder::k(&self) -> usize
+pub fn streaming_rs::decode::AnyBatchDecoder::m(&self) -> usize
+pub fn streaming_rs::decode::AnyBatchDecoder::n(&self) -> usize
+pub fn streaming_rs::decode::AnyBatchDecoder::symbol_len(&self) -> usize
+impl !core::marker::Freeze for streaming_rs::decode::AnyBatchDecoder
+impl core::marker::Send for streaming_rs::decode::AnyBatchDecoder
+impl core::marker::Sync for streaming_rs::decode::AnyBatchDecoder
+impl core::marker::Unpin for streaming_rs::decode::AnyBatchDecoder
+impl core::marker::UnsafeUnpin for streaming_rs::decode::AnyBatchDecoder
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::decode::AnyBatchDecoder
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::decode::AnyBatchDecoder
+pub enum streaming_rs::decode::AnyDecodeScratch
+pub streaming_rs::decode::AnyDecodeScratch::Cauchy(streaming_rs::decode::RecipeCache)
+pub streaming_rs::decode::AnyDecodeScratch::Gf16Afft(streaming_rs::decode::Gf16AfftDecodeScratch)
+pub streaming_rs::decode::AnyDecodeScratch::Gf8Afft(streaming_rs::decode::Gf8AfftDecodeScratch)
+pub streaming_rs::decode::AnyDecodeScratch::Tower(streaming_rs::decode::TowerDecodeScratch)
+impl core::marker::Freeze for streaming_rs::decode::AnyDecodeScratch
+impl core::marker::Send for streaming_rs::decode::AnyDecodeScratch
+impl core::marker::Sync for streaming_rs::decode::AnyDecodeScratch
+impl core::marker::Unpin for streaming_rs::decode::AnyDecodeScratch
+impl core::marker::UnsafeUnpin for streaming_rs::decode::AnyDecodeScratch
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::decode::AnyDecodeScratch
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::decode::AnyDecodeScratch
+pub enum streaming_rs::decode::AnyDecoder
+pub streaming_rs::decode::AnyDecoder::Gf16Afft(streaming_rs::decode::Gf16AfftDecoder)
+pub streaming_rs::decode::AnyDecoder::Gf8Afft(streaming_rs::decode::Gf8AfftDecoder)
+pub streaming_rs::decode::AnyDecoder::GoodCauchy(streaming_rs::decode::GoodCauchyDecoder)
+pub streaming_rs::decode::AnyDecoder::StandardCauchy(streaming_rs::decode::StandardCauchyDecoder)
+pub streaming_rs::decode::AnyDecoder::Tower(streaming_rs::decode::TowerDecoder)
+impl streaming_rs::codec::Coded for streaming_rs::decode::AnyDecoder
+pub fn streaming_rs::decode::AnyDecoder::k(&self) -> usize
+pub fn streaming_rs::decode::AnyDecoder::m(&self) -> usize
+pub fn streaming_rs::decode::AnyDecoder::n(&self) -> usize
+pub fn streaming_rs::decode::AnyDecoder::symbol_len(&self) -> usize
+impl streaming_rs::codec::Decoder for streaming_rs::decode::AnyDecoder
+pub type streaming_rs::decode::AnyDecoder::Scratch = streaming_rs::decode::AnyDecodeScratch
+pub fn streaming_rs::decode::AnyDecoder::finalize_into(&mut self, &mut [u8]) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::AnyDecoder::finalize_into_with(&mut self, &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::AnyDecoder::rank(&self) -> usize
+pub fn streaming_rs::decode::AnyDecoder::received(&self) -> usize
+pub fn streaming_rs::decode::AnyDecoder::reset(&mut self)
+pub fn streaming_rs::decode::AnyDecoder::scratch(&self) -> Self::Scratch
+impl streaming_rs::transport::SymbolSink for streaming_rs::decode::AnyDecoder
+pub fn streaming_rs::decode::AnyDecoder::finalize(self) -> core::result::Result<alloc::vec::Vec<u8>, streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::AnyDecoder::is_complete(&self) -> bool
+pub fn streaming_rs::decode::AnyDecoder::push(&mut self, usize, &[u8]) -> core::result::Result<streaming_rs::transport::PushOutcome, streaming_rs::error::DecodeError>
+impl !core::marker::Freeze for streaming_rs::decode::AnyDecoder
+impl core::marker::Send for streaming_rs::decode::AnyDecoder
+impl core::marker::Sync for streaming_rs::decode::AnyDecoder
+impl core::marker::Unpin for streaming_rs::decode::AnyDecoder
+impl core::marker::UnsafeUnpin for streaming_rs::decode::AnyDecoder
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::decode::AnyDecoder
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::decode::AnyDecoder
+pub enum streaming_rs::decode::RecoveryPath
+pub streaming_rs::decode::RecoveryPath::Locator
+pub streaming_rs::decode::RecoveryPath::Targeted
+impl core::clone::Clone for streaming_rs::decode::RecoveryPath
+pub fn streaming_rs::decode::RecoveryPath::clone(&self) -> Self
+impl core::clone::TrivialClone for streaming_rs::decode::RecoveryPath
+impl core::cmp::Eq for streaming_rs::decode::RecoveryPath
+impl core::cmp::PartialEq for streaming_rs::decode::RecoveryPath
+pub fn streaming_rs::decode::RecoveryPath::eq(&self, &Self) -> bool
+impl core::fmt::Debug for streaming_rs::decode::RecoveryPath
+pub fn streaming_rs::decode::RecoveryPath::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for streaming_rs::decode::RecoveryPath
+pub fn streaming_rs::decode::RecoveryPath::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for streaming_rs::decode::RecoveryPath
+impl core::marker::StructuralPartialEq for streaming_rs::decode::RecoveryPath
+impl core::marker::Freeze for streaming_rs::decode::RecoveryPath
+impl core::marker::Send for streaming_rs::decode::RecoveryPath
+impl core::marker::Sync for streaming_rs::decode::RecoveryPath
+impl core::marker::Unpin for streaming_rs::decode::RecoveryPath
+impl core::marker::UnsafeUnpin for streaming_rs::decode::RecoveryPath
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::decode::RecoveryPath
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::decode::RecoveryPath
+pub struct streaming_rs::decode::CauchyDecodePlan(_)
+impl streaming_rs::decode::CauchyDecodePlan
+pub fn streaming_rs::decode::CauchyDecodePlan::decode_into(&mut self, &[(usize, &[u8])], &mut [u8]) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::CauchyDecodePlan::erasure_count(&self) -> usize
+pub const fn streaming_rs::decode::CauchyDecodePlan::k(&self) -> usize
+pub const fn streaming_rs::decode::CauchyDecodePlan::m(&self) -> usize
+pub fn streaming_rs::decode::CauchyDecodePlan::missing_indices(&self) -> &[usize]
+pub fn streaming_rs::decode::CauchyDecodePlan::reconstruct_missing_into(&self, &[(usize, &[u8])], &mut [u8]) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub const fn streaming_rs::decode::CauchyDecodePlan::symbol_len(&self) -> usize
+impl core::clone::Clone for streaming_rs::decode::CauchyDecodePlan
+pub fn streaming_rs::decode::CauchyDecodePlan::clone(&self) -> Self
+impl core::fmt::Debug for streaming_rs::decode::CauchyDecodePlan
+pub fn streaming_rs::decode::CauchyDecodePlan::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for streaming_rs::decode::CauchyDecodePlan
+impl core::marker::Send for streaming_rs::decode::CauchyDecodePlan
+impl core::marker::Sync for streaming_rs::decode::CauchyDecodePlan
+impl core::marker::Unpin for streaming_rs::decode::CauchyDecodePlan
+impl core::marker::UnsafeUnpin for streaming_rs::decode::CauchyDecodePlan
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::decode::CauchyDecodePlan
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::decode::CauchyDecodePlan
+pub struct streaming_rs::decode::CauchyDecodeScratch(_)
+impl core::fmt::Debug for streaming_rs::decode::CauchyDecodeScratch
+pub fn streaming_rs::decode::CauchyDecodeScratch::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for streaming_rs::decode::CauchyDecodeScratch
+impl core::marker::Send for streaming_rs::decode::CauchyDecodeScratch
+impl core::marker::Sync for streaming_rs::decode::CauchyDecodeScratch
+impl core::marker::Unpin for streaming_rs::decode::CauchyDecodeScratch
+impl core::marker::UnsafeUnpin for streaming_rs::decode::CauchyDecodeScratch
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::decode::CauchyDecodeScratch
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::decode::CauchyDecodeScratch
+pub struct streaming_rs::decode::Gf16AfftBatchDecodeScratch(_)
+impl streaming_rs::decode::Gf16AfftBatchDecodeScratch
+pub fn streaming_rs::decode::Gf16AfftBatchDecodeScratch::new() -> Self
+impl core::default::Default for streaming_rs::decode::Gf16AfftBatchDecodeScratch
+pub fn streaming_rs::decode::Gf16AfftBatchDecodeScratch::default() -> Self
+impl core::fmt::Debug for streaming_rs::decode::Gf16AfftBatchDecodeScratch
+pub fn streaming_rs::decode::Gf16AfftBatchDecodeScratch::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for streaming_rs::decode::Gf16AfftBatchDecodeScratch
+impl core::marker::Send for streaming_rs::decode::Gf16AfftBatchDecodeScratch
+impl core::marker::Sync for streaming_rs::decode::Gf16AfftBatchDecodeScratch
+impl core::marker::Unpin for streaming_rs::decode::Gf16AfftBatchDecodeScratch
+impl core::marker::UnsafeUnpin for streaming_rs::decode::Gf16AfftBatchDecodeScratch
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::decode::Gf16AfftBatchDecodeScratch
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::decode::Gf16AfftBatchDecodeScratch
+pub struct streaming_rs::decode::Gf16AfftBatchDecoder(_)
+impl streaming_rs::decode::Gf16AfftBatchDecoder
+pub fn streaming_rs::decode::Gf16AfftBatchDecoder::new(usize, usize, usize) -> core::result::Result<Self, streaming_rs::error::ConfigError>
+pub fn streaming_rs::decode::Gf16AfftBatchDecoder::prepare_decode(&self, &[usize]) -> core::result::Result<streaming_rs::decode::Gf16AfftDecodePlan, streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::Gf16AfftBatchDecoder::prepare_decode_with_path(&self, &[usize], streaming_rs::decode::RecoveryPath) -> core::result::Result<streaming_rs::decode::Gf16AfftDecodePlan, streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::Gf16AfftBatchDecoder::targeted_max_missing(&self) -> usize
+pub const fn streaming_rs::decode::Gf16AfftBatchDecoder::transform_size(&self) -> usize
+impl core::clone::Clone for streaming_rs::decode::Gf16AfftBatchDecoder
+pub fn streaming_rs::decode::Gf16AfftBatchDecoder::clone(&self) -> Self
+impl core::fmt::Debug for streaming_rs::decode::Gf16AfftBatchDecoder
+pub fn streaming_rs::decode::Gf16AfftBatchDecoder::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl streaming_rs::codec::BatchDecoder for streaming_rs::decode::Gf16AfftBatchDecoder
+pub type streaming_rs::decode::Gf16AfftBatchDecoder::Scratch = streaming_rs::decode::Gf16AfftBatchDecodeScratch
+pub fn streaming_rs::decode::Gf16AfftBatchDecoder::decode_into(&mut self, &[(usize, &[u8])], &mut [u8]) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::Gf16AfftBatchDecoder::decode_into_with(&mut self, &[(usize, &[u8])], &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::Gf16AfftBatchDecoder::scratch(&self) -> Self::Scratch
+impl streaming_rs::codec::Coded for streaming_rs::decode::Gf16AfftBatchDecoder
+pub fn streaming_rs::decode::Gf16AfftBatchDecoder::k(&self) -> usize
+pub fn streaming_rs::decode::Gf16AfftBatchDecoder::m(&self) -> usize
+pub fn streaming_rs::decode::Gf16AfftBatchDecoder::n(&self) -> usize
+pub fn streaming_rs::decode::Gf16AfftBatchDecoder::symbol_len(&self) -> usize
+impl !core::marker::Freeze for streaming_rs::decode::Gf16AfftBatchDecoder
+impl core::marker::Send for streaming_rs::decode::Gf16AfftBatchDecoder
+impl core::marker::Sync for streaming_rs::decode::Gf16AfftBatchDecoder
+impl core::marker::Unpin for streaming_rs::decode::Gf16AfftBatchDecoder
+impl core::marker::UnsafeUnpin for streaming_rs::decode::Gf16AfftBatchDecoder
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::decode::Gf16AfftBatchDecoder
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::decode::Gf16AfftBatchDecoder
+pub struct streaming_rs::decode::Gf16AfftDecodePlan(_)
+impl streaming_rs::decode::Gf16AfftDecodePlan
+pub fn streaming_rs::decode::Gf16AfftDecodePlan::decode_into(&mut self, &[(usize, &[u8])], &mut [u8]) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::Gf16AfftDecodePlan::erasure_count(&self) -> usize
+pub const fn streaming_rs::decode::Gf16AfftDecodePlan::k(&self) -> usize
+pub const fn streaming_rs::decode::Gf16AfftDecodePlan::m(&self) -> usize
+pub fn streaming_rs::decode::Gf16AfftDecodePlan::missing_indices(&self) -> &[usize]
+pub const fn streaming_rs::decode::Gf16AfftDecodePlan::path(&self) -> streaming_rs::decode::RecoveryPath
+pub const fn streaming_rs::decode::Gf16AfftDecodePlan::symbol_len(&self) -> usize
+impl core::clone::Clone for streaming_rs::decode::Gf16AfftDecodePlan
+pub fn streaming_rs::decode::Gf16AfftDecodePlan::clone(&self) -> Self
+impl core::fmt::Debug for streaming_rs::decode::Gf16AfftDecodePlan
+pub fn streaming_rs::decode::Gf16AfftDecodePlan::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for streaming_rs::decode::Gf16AfftDecodePlan
+impl core::marker::Send for streaming_rs::decode::Gf16AfftDecodePlan
+impl core::marker::Sync for streaming_rs::decode::Gf16AfftDecodePlan
+impl core::marker::Unpin for streaming_rs::decode::Gf16AfftDecodePlan
+impl core::marker::UnsafeUnpin for streaming_rs::decode::Gf16AfftDecodePlan
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::decode::Gf16AfftDecodePlan
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::decode::Gf16AfftDecodePlan
+pub struct streaming_rs::decode::Gf16AfftDecodeScratch(_)
+impl streaming_rs::decode::Gf16AfftDecodeScratch
+pub fn streaming_rs::decode::Gf16AfftDecodeScratch::new() -> Self
+impl core::default::Default for streaming_rs::decode::Gf16AfftDecodeScratch
+pub fn streaming_rs::decode::Gf16AfftDecodeScratch::default() -> Self
+impl core::fmt::Debug for streaming_rs::decode::Gf16AfftDecodeScratch
+pub fn streaming_rs::decode::Gf16AfftDecodeScratch::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for streaming_rs::decode::Gf16AfftDecodeScratch
+impl core::marker::Send for streaming_rs::decode::Gf16AfftDecodeScratch
+impl core::marker::Sync for streaming_rs::decode::Gf16AfftDecodeScratch
+impl core::marker::Unpin for streaming_rs::decode::Gf16AfftDecodeScratch
+impl core::marker::UnsafeUnpin for streaming_rs::decode::Gf16AfftDecodeScratch
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::decode::Gf16AfftDecodeScratch
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::decode::Gf16AfftDecodeScratch
+pub struct streaming_rs::decode::Gf16AfftDecoder(_)
+impl streaming_rs::decode::Gf16AfftDecoder
+pub fn streaming_rs::decode::Gf16AfftDecoder::has_symbol(&self, usize) -> bool
+pub fn streaming_rs::decode::Gf16AfftDecoder::new(usize, usize, usize) -> core::result::Result<Self, streaming_rs::error::ConfigError>
+pub const fn streaming_rs::decode::Gf16AfftDecoder::padded_k(&self) -> usize
+pub const fn streaming_rs::decode::Gf16AfftDecoder::transform_size(&self) -> usize
+impl core::clone::Clone for streaming_rs::decode::Gf16AfftDecoder
+pub fn streaming_rs::decode::Gf16AfftDecoder::clone(&self) -> Self
+impl core::fmt::Debug for streaming_rs::decode::Gf16AfftDecoder
+pub fn streaming_rs::decode::Gf16AfftDecoder::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl streaming_rs::codec::Coded for streaming_rs::decode::Gf16AfftDecoder
+pub fn streaming_rs::decode::Gf16AfftDecoder::k(&self) -> usize
+pub fn streaming_rs::decode::Gf16AfftDecoder::m(&self) -> usize
+pub fn streaming_rs::decode::Gf16AfftDecoder::n(&self) -> usize
+pub fn streaming_rs::decode::Gf16AfftDecoder::symbol_len(&self) -> usize
+impl streaming_rs::codec::Decoder for streaming_rs::decode::Gf16AfftDecoder
+pub type streaming_rs::decode::Gf16AfftDecoder::Scratch = streaming_rs::decode::Gf16AfftDecodeScratch
+pub fn streaming_rs::decode::Gf16AfftDecoder::finalize_into(&mut self, &mut [u8]) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::Gf16AfftDecoder::finalize_into_with(&mut self, &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::Gf16AfftDecoder::rank(&self) -> usize
+pub fn streaming_rs::decode::Gf16AfftDecoder::received(&self) -> usize
+pub fn streaming_rs::decode::Gf16AfftDecoder::reset(&mut self)
+pub fn streaming_rs::decode::Gf16AfftDecoder::scratch(&self) -> Self::Scratch
+impl streaming_rs::transport::SymbolSink for streaming_rs::decode::Gf16AfftDecoder
+pub fn streaming_rs::decode::Gf16AfftDecoder::finalize(self) -> core::result::Result<alloc::vec::Vec<u8>, streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::Gf16AfftDecoder::is_complete(&self) -> bool
+pub fn streaming_rs::decode::Gf16AfftDecoder::push(&mut self, usize, &[u8]) -> core::result::Result<streaming_rs::transport::PushOutcome, streaming_rs::error::DecodeError>
+impl !core::marker::Freeze for streaming_rs::decode::Gf16AfftDecoder
+impl core::marker::Send for streaming_rs::decode::Gf16AfftDecoder
+impl core::marker::Sync for streaming_rs::decode::Gf16AfftDecoder
+impl core::marker::Unpin for streaming_rs::decode::Gf16AfftDecoder
+impl core::marker::UnsafeUnpin for streaming_rs::decode::Gf16AfftDecoder
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::decode::Gf16AfftDecoder
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::decode::Gf16AfftDecoder
+pub struct streaming_rs::decode::Gf8AfftBatchDecodeScratch(_)
+impl streaming_rs::decode::Gf8AfftBatchDecodeScratch
+pub fn streaming_rs::decode::Gf8AfftBatchDecodeScratch::new() -> Self
+impl core::default::Default for streaming_rs::decode::Gf8AfftBatchDecodeScratch
+pub fn streaming_rs::decode::Gf8AfftBatchDecodeScratch::default() -> Self
+impl core::fmt::Debug for streaming_rs::decode::Gf8AfftBatchDecodeScratch
+pub fn streaming_rs::decode::Gf8AfftBatchDecodeScratch::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for streaming_rs::decode::Gf8AfftBatchDecodeScratch
+impl core::marker::Send for streaming_rs::decode::Gf8AfftBatchDecodeScratch
+impl core::marker::Sync for streaming_rs::decode::Gf8AfftBatchDecodeScratch
+impl core::marker::Unpin for streaming_rs::decode::Gf8AfftBatchDecodeScratch
+impl core::marker::UnsafeUnpin for streaming_rs::decode::Gf8AfftBatchDecodeScratch
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::decode::Gf8AfftBatchDecodeScratch
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::decode::Gf8AfftBatchDecodeScratch
+pub struct streaming_rs::decode::Gf8AfftBatchDecoder(_)
+impl streaming_rs::decode::Gf8AfftBatchDecoder
+pub fn streaming_rs::decode::Gf8AfftBatchDecoder::new(usize, usize, usize) -> core::result::Result<Self, streaming_rs::error::ConfigError>
+pub fn streaming_rs::decode::Gf8AfftBatchDecoder::prepare_decode(&self, &[usize]) -> core::result::Result<streaming_rs::decode::Gf8AfftDecodePlan, streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::Gf8AfftBatchDecoder::prepare_decode_with_path(&self, &[usize], streaming_rs::decode::RecoveryPath) -> core::result::Result<streaming_rs::decode::Gf8AfftDecodePlan, streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::Gf8AfftBatchDecoder::targeted_max_missing(&self) -> usize
+pub const fn streaming_rs::decode::Gf8AfftBatchDecoder::transform_size(&self) -> usize
+impl core::clone::Clone for streaming_rs::decode::Gf8AfftBatchDecoder
+pub fn streaming_rs::decode::Gf8AfftBatchDecoder::clone(&self) -> Self
+impl core::fmt::Debug for streaming_rs::decode::Gf8AfftBatchDecoder
+pub fn streaming_rs::decode::Gf8AfftBatchDecoder::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl streaming_rs::codec::BatchDecoder for streaming_rs::decode::Gf8AfftBatchDecoder
+pub type streaming_rs::decode::Gf8AfftBatchDecoder::Scratch = streaming_rs::decode::Gf8AfftBatchDecodeScratch
+pub fn streaming_rs::decode::Gf8AfftBatchDecoder::decode_into(&mut self, &[(usize, &[u8])], &mut [u8]) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::Gf8AfftBatchDecoder::decode_into_with(&mut self, &[(usize, &[u8])], &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::Gf8AfftBatchDecoder::scratch(&self) -> Self::Scratch
+impl streaming_rs::codec::Coded for streaming_rs::decode::Gf8AfftBatchDecoder
+pub fn streaming_rs::decode::Gf8AfftBatchDecoder::k(&self) -> usize
+pub fn streaming_rs::decode::Gf8AfftBatchDecoder::m(&self) -> usize
+pub fn streaming_rs::decode::Gf8AfftBatchDecoder::n(&self) -> usize
+pub fn streaming_rs::decode::Gf8AfftBatchDecoder::symbol_len(&self) -> usize
+impl !core::marker::Freeze for streaming_rs::decode::Gf8AfftBatchDecoder
+impl core::marker::Send for streaming_rs::decode::Gf8AfftBatchDecoder
+impl core::marker::Sync for streaming_rs::decode::Gf8AfftBatchDecoder
+impl core::marker::Unpin for streaming_rs::decode::Gf8AfftBatchDecoder
+impl core::marker::UnsafeUnpin for streaming_rs::decode::Gf8AfftBatchDecoder
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::decode::Gf8AfftBatchDecoder
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::decode::Gf8AfftBatchDecoder
+pub struct streaming_rs::decode::Gf8AfftDecodePlan(_)
+impl streaming_rs::decode::Gf8AfftDecodePlan
+pub fn streaming_rs::decode::Gf8AfftDecodePlan::decode_into(&mut self, &[(usize, &[u8])], &mut [u8]) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::Gf8AfftDecodePlan::erasure_count(&self) -> usize
+pub const fn streaming_rs::decode::Gf8AfftDecodePlan::k(&self) -> usize
+pub const fn streaming_rs::decode::Gf8AfftDecodePlan::m(&self) -> usize
+pub fn streaming_rs::decode::Gf8AfftDecodePlan::missing_indices(&self) -> &[usize]
+pub const fn streaming_rs::decode::Gf8AfftDecodePlan::path(&self) -> streaming_rs::decode::RecoveryPath
+pub const fn streaming_rs::decode::Gf8AfftDecodePlan::symbol_len(&self) -> usize
+impl core::clone::Clone for streaming_rs::decode::Gf8AfftDecodePlan
+pub fn streaming_rs::decode::Gf8AfftDecodePlan::clone(&self) -> Self
+impl core::fmt::Debug for streaming_rs::decode::Gf8AfftDecodePlan
+pub fn streaming_rs::decode::Gf8AfftDecodePlan::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for streaming_rs::decode::Gf8AfftDecodePlan
+impl core::marker::Send for streaming_rs::decode::Gf8AfftDecodePlan
+impl core::marker::Sync for streaming_rs::decode::Gf8AfftDecodePlan
+impl core::marker::Unpin for streaming_rs::decode::Gf8AfftDecodePlan
+impl core::marker::UnsafeUnpin for streaming_rs::decode::Gf8AfftDecodePlan
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::decode::Gf8AfftDecodePlan
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::decode::Gf8AfftDecodePlan
+pub struct streaming_rs::decode::Gf8AfftDecodeScratch(_)
+impl streaming_rs::decode::Gf8AfftDecodeScratch
+pub fn streaming_rs::decode::Gf8AfftDecodeScratch::new() -> Self
+impl core::default::Default for streaming_rs::decode::Gf8AfftDecodeScratch
+pub fn streaming_rs::decode::Gf8AfftDecodeScratch::default() -> Self
+impl core::fmt::Debug for streaming_rs::decode::Gf8AfftDecodeScratch
+pub fn streaming_rs::decode::Gf8AfftDecodeScratch::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for streaming_rs::decode::Gf8AfftDecodeScratch
+impl core::marker::Send for streaming_rs::decode::Gf8AfftDecodeScratch
+impl core::marker::Sync for streaming_rs::decode::Gf8AfftDecodeScratch
+impl core::marker::Unpin for streaming_rs::decode::Gf8AfftDecodeScratch
+impl core::marker::UnsafeUnpin for streaming_rs::decode::Gf8AfftDecodeScratch
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::decode::Gf8AfftDecodeScratch
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::decode::Gf8AfftDecodeScratch
+pub struct streaming_rs::decode::Gf8AfftDecoder(_)
+impl streaming_rs::decode::Gf8AfftDecoder
+pub fn streaming_rs::decode::Gf8AfftDecoder::has_symbol(&self, usize) -> bool
+pub fn streaming_rs::decode::Gf8AfftDecoder::new(usize, usize, usize) -> core::result::Result<Self, streaming_rs::error::ConfigError>
+pub const fn streaming_rs::decode::Gf8AfftDecoder::padded_k(&self) -> usize
+pub const fn streaming_rs::decode::Gf8AfftDecoder::transform_size(&self) -> usize
+impl core::clone::Clone for streaming_rs::decode::Gf8AfftDecoder
+pub fn streaming_rs::decode::Gf8AfftDecoder::clone(&self) -> Self
+impl core::fmt::Debug for streaming_rs::decode::Gf8AfftDecoder
+pub fn streaming_rs::decode::Gf8AfftDecoder::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl streaming_rs::codec::Coded for streaming_rs::decode::Gf8AfftDecoder
+pub fn streaming_rs::decode::Gf8AfftDecoder::k(&self) -> usize
+pub fn streaming_rs::decode::Gf8AfftDecoder::m(&self) -> usize
+pub fn streaming_rs::decode::Gf8AfftDecoder::n(&self) -> usize
+pub fn streaming_rs::decode::Gf8AfftDecoder::symbol_len(&self) -> usize
+impl streaming_rs::codec::Decoder for streaming_rs::decode::Gf8AfftDecoder
+pub type streaming_rs::decode::Gf8AfftDecoder::Scratch = streaming_rs::decode::Gf8AfftDecodeScratch
+pub fn streaming_rs::decode::Gf8AfftDecoder::finalize_into(&mut self, &mut [u8]) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::Gf8AfftDecoder::finalize_into_with(&mut self, &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::Gf8AfftDecoder::rank(&self) -> usize
+pub fn streaming_rs::decode::Gf8AfftDecoder::received(&self) -> usize
+pub fn streaming_rs::decode::Gf8AfftDecoder::reset(&mut self)
+pub fn streaming_rs::decode::Gf8AfftDecoder::scratch(&self) -> Self::Scratch
+impl streaming_rs::transport::SymbolSink for streaming_rs::decode::Gf8AfftDecoder
+pub fn streaming_rs::decode::Gf8AfftDecoder::finalize(self) -> core::result::Result<alloc::vec::Vec<u8>, streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::Gf8AfftDecoder::is_complete(&self) -> bool
+pub fn streaming_rs::decode::Gf8AfftDecoder::push(&mut self, usize, &[u8]) -> core::result::Result<streaming_rs::transport::PushOutcome, streaming_rs::error::DecodeError>
+impl !core::marker::Freeze for streaming_rs::decode::Gf8AfftDecoder
+impl core::marker::Send for streaming_rs::decode::Gf8AfftDecoder
+impl core::marker::Sync for streaming_rs::decode::Gf8AfftDecoder
+impl core::marker::Unpin for streaming_rs::decode::Gf8AfftDecoder
+impl core::marker::UnsafeUnpin for streaming_rs::decode::Gf8AfftDecoder
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::decode::Gf8AfftDecoder
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::decode::Gf8AfftDecoder
+pub struct streaming_rs::decode::GoodCauchyBatchDecoder(_)
+impl streaming_rs::decode::GoodCauchyBatchDecoder
+pub fn streaming_rs::decode::GoodCauchyBatchDecoder::new(usize, usize, usize) -> core::result::Result<Self, streaming_rs::error::ConfigError>
+pub fn streaming_rs::decode::GoodCauchyBatchDecoder::prepare_decode(&self, &[usize]) -> core::result::Result<streaming_rs::decode::CauchyDecodePlan, streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::GoodCauchyBatchDecoder::reconstruct_missing_into(&self, &[(usize, &[u8])], &mut [u8]) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::GoodCauchyBatchDecoder::reconstruct_missing_into_with(&self, &[(usize, &[u8])], &mut [u8], &mut streaming_rs::decode::CauchyDecodeScratch) -> core::result::Result<(), streaming_rs::error::DecodeError>
+impl core::clone::Clone for streaming_rs::decode::GoodCauchyBatchDecoder
+pub fn streaming_rs::decode::GoodCauchyBatchDecoder::clone(&self) -> Self
+impl core::fmt::Debug for streaming_rs::decode::GoodCauchyBatchDecoder
+pub fn streaming_rs::decode::GoodCauchyBatchDecoder::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl streaming_rs::codec::BatchDecoder for streaming_rs::decode::GoodCauchyBatchDecoder
+pub type streaming_rs::decode::GoodCauchyBatchDecoder::Scratch = streaming_rs::decode::CauchyDecodeScratch
+pub fn streaming_rs::decode::GoodCauchyBatchDecoder::decode_into(&mut self, &[(usize, &[u8])], &mut [u8]) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::GoodCauchyBatchDecoder::decode_into_with(&mut self, &[(usize, &[u8])], &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::GoodCauchyBatchDecoder::scratch(&self) -> Self::Scratch
+impl streaming_rs::codec::Coded for streaming_rs::decode::GoodCauchyBatchDecoder
+pub fn streaming_rs::decode::GoodCauchyBatchDecoder::k(&self) -> usize
+pub fn streaming_rs::decode::GoodCauchyBatchDecoder::m(&self) -> usize
+pub fn streaming_rs::decode::GoodCauchyBatchDecoder::n(&self) -> usize
+pub fn streaming_rs::decode::GoodCauchyBatchDecoder::symbol_len(&self) -> usize
+impl core::marker::Freeze for streaming_rs::decode::GoodCauchyBatchDecoder
+impl core::marker::Send for streaming_rs::decode::GoodCauchyBatchDecoder
+impl core::marker::Sync for streaming_rs::decode::GoodCauchyBatchDecoder
+impl core::marker::Unpin for streaming_rs::decode::GoodCauchyBatchDecoder
+impl core::marker::UnsafeUnpin for streaming_rs::decode::GoodCauchyBatchDecoder
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::decode::GoodCauchyBatchDecoder
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::decode::GoodCauchyBatchDecoder
+pub struct streaming_rs::decode::GoodCauchyDecoder(_)
+impl streaming_rs::decode::GoodCauchyDecoder
+pub fn streaming_rs::decode::GoodCauchyDecoder::new(usize, usize, usize) -> core::result::Result<Self, streaming_rs::error::ConfigError>
+pub const fn streaming_rs::decode::GoodCauchyDecoder::pattern_key(&self) -> streaming_rs::decode::PatternKey
+impl streaming_rs::codec::Coded for streaming_rs::decode::GoodCauchyDecoder
+pub fn streaming_rs::decode::GoodCauchyDecoder::k(&self) -> usize
+pub fn streaming_rs::decode::GoodCauchyDecoder::m(&self) -> usize
+pub fn streaming_rs::decode::GoodCauchyDecoder::n(&self) -> usize
+pub fn streaming_rs::decode::GoodCauchyDecoder::symbol_len(&self) -> usize
+impl streaming_rs::codec::Decoder for streaming_rs::decode::GoodCauchyDecoder
+pub type streaming_rs::decode::GoodCauchyDecoder::Scratch = streaming_rs::decode::RecipeCache
+pub fn streaming_rs::decode::GoodCauchyDecoder::finalize_into(&mut self, &mut [u8]) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::GoodCauchyDecoder::finalize_into_with(&mut self, &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::GoodCauchyDecoder::rank(&self) -> usize
+pub fn streaming_rs::decode::GoodCauchyDecoder::received(&self) -> usize
+pub fn streaming_rs::decode::GoodCauchyDecoder::reset(&mut self)
+pub fn streaming_rs::decode::GoodCauchyDecoder::scratch(&self) -> Self::Scratch
+impl streaming_rs::transport::SymbolSink for streaming_rs::decode::GoodCauchyDecoder
+pub fn streaming_rs::decode::GoodCauchyDecoder::finalize(self) -> core::result::Result<alloc::vec::Vec<u8>, streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::GoodCauchyDecoder::is_complete(&self) -> bool
+pub fn streaming_rs::decode::GoodCauchyDecoder::push(&mut self, usize, &[u8]) -> core::result::Result<streaming_rs::transport::PushOutcome, streaming_rs::error::DecodeError>
+impl core::marker::Freeze for streaming_rs::decode::GoodCauchyDecoder
+impl core::marker::Send for streaming_rs::decode::GoodCauchyDecoder
+impl core::marker::Sync for streaming_rs::decode::GoodCauchyDecoder
+impl core::marker::Unpin for streaming_rs::decode::GoodCauchyDecoder
+impl core::marker::UnsafeUnpin for streaming_rs::decode::GoodCauchyDecoder
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::decode::GoodCauchyDecoder
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::decode::GoodCauchyDecoder
+pub struct streaming_rs::decode::PatternKey(_)
+impl streaming_rs::decode::PatternKey
+pub const fn streaming_rs::decode::PatternKey::empty() -> Self
+pub fn streaming_rs::decode::PatternKey::get(&self, usize) -> bool
+pub fn streaming_rs::decode::PatternKey::set(&mut self, usize)
+pub const fn streaming_rs::decode::PatternKey::words(&self) -> [u64; 4]
+impl core::clone::Clone for streaming_rs::decode::PatternKey
+pub fn streaming_rs::decode::PatternKey::clone(&self) -> Self
+impl core::clone::TrivialClone for streaming_rs::decode::PatternKey
+impl core::cmp::Eq for streaming_rs::decode::PatternKey
+pub fn streaming_rs::decode::PatternKey::assert_fields_are_eq(&self)
+impl core::cmp::PartialEq for streaming_rs::decode::PatternKey
+pub fn streaming_rs::decode::PatternKey::eq(&self, &Self) -> bool
+impl core::default::Default for streaming_rs::decode::PatternKey
+pub fn streaming_rs::decode::PatternKey::default() -> Self
+impl core::fmt::Debug for streaming_rs::decode::PatternKey
+pub fn streaming_rs::decode::PatternKey::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for streaming_rs::decode::PatternKey
+pub fn streaming_rs::decode::PatternKey::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for streaming_rs::decode::PatternKey
+impl core::marker::StructuralPartialEq for streaming_rs::decode::PatternKey
+impl core::marker::Freeze for streaming_rs::decode::PatternKey
+impl core::marker::Send for streaming_rs::decode::PatternKey
+impl core::marker::Sync for streaming_rs::decode::PatternKey
+impl core::marker::Unpin for streaming_rs::decode::PatternKey
+impl core::marker::UnsafeUnpin for streaming_rs::decode::PatternKey
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::decode::PatternKey
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::decode::PatternKey
+pub struct streaming_rs::decode::RecipeCache
+impl streaming_rs::decode::RecipeCache
+pub const fn streaming_rs::decode::RecipeCache::hits(&self) -> usize
+pub fn streaming_rs::decode::RecipeCache::is_empty(&self) -> bool
+pub fn streaming_rs::decode::RecipeCache::len(&self) -> usize
+pub const fn streaming_rs::decode::RecipeCache::misses(&self) -> usize
+pub fn streaming_rs::decode::RecipeCache::new(usize) -> Self
+pub fn streaming_rs::decode::RecipeCache::recipe_bytes(&self) -> usize
+impl core::marker::Freeze for streaming_rs::decode::RecipeCache
+impl core::marker::Send for streaming_rs::decode::RecipeCache
+impl core::marker::Sync for streaming_rs::decode::RecipeCache
+impl core::marker::Unpin for streaming_rs::decode::RecipeCache
+impl core::marker::UnsafeUnpin for streaming_rs::decode::RecipeCache
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::decode::RecipeCache
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::decode::RecipeCache
+pub struct streaming_rs::decode::StandardCauchyBatchDecoder(_)
+impl streaming_rs::decode::StandardCauchyBatchDecoder
+pub fn streaming_rs::decode::StandardCauchyBatchDecoder::new(usize, usize, usize) -> core::result::Result<Self, streaming_rs::error::ConfigError>
+pub fn streaming_rs::decode::StandardCauchyBatchDecoder::prepare_decode(&self, &[usize]) -> core::result::Result<streaming_rs::decode::CauchyDecodePlan, streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::StandardCauchyBatchDecoder::reconstruct_missing_into(&self, &[(usize, &[u8])], &mut [u8]) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::StandardCauchyBatchDecoder::reconstruct_missing_into_with(&self, &[(usize, &[u8])], &mut [u8], &mut streaming_rs::decode::CauchyDecodeScratch) -> core::result::Result<(), streaming_rs::error::DecodeError>
+impl core::clone::Clone for streaming_rs::decode::StandardCauchyBatchDecoder
+pub fn streaming_rs::decode::StandardCauchyBatchDecoder::clone(&self) -> Self
+impl core::fmt::Debug for streaming_rs::decode::StandardCauchyBatchDecoder
+pub fn streaming_rs::decode::StandardCauchyBatchDecoder::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl streaming_rs::codec::BatchDecoder for streaming_rs::decode::StandardCauchyBatchDecoder
+pub type streaming_rs::decode::StandardCauchyBatchDecoder::Scratch = streaming_rs::decode::CauchyDecodeScratch
+pub fn streaming_rs::decode::StandardCauchyBatchDecoder::decode_into(&mut self, &[(usize, &[u8])], &mut [u8]) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::StandardCauchyBatchDecoder::decode_into_with(&mut self, &[(usize, &[u8])], &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::StandardCauchyBatchDecoder::scratch(&self) -> Self::Scratch
+impl streaming_rs::codec::Coded for streaming_rs::decode::StandardCauchyBatchDecoder
+pub fn streaming_rs::decode::StandardCauchyBatchDecoder::k(&self) -> usize
+pub fn streaming_rs::decode::StandardCauchyBatchDecoder::m(&self) -> usize
+pub fn streaming_rs::decode::StandardCauchyBatchDecoder::n(&self) -> usize
+pub fn streaming_rs::decode::StandardCauchyBatchDecoder::symbol_len(&self) -> usize
+impl core::marker::Freeze for streaming_rs::decode::StandardCauchyBatchDecoder
+impl core::marker::Send for streaming_rs::decode::StandardCauchyBatchDecoder
+impl core::marker::Sync for streaming_rs::decode::StandardCauchyBatchDecoder
+impl core::marker::Unpin for streaming_rs::decode::StandardCauchyBatchDecoder
+impl core::marker::UnsafeUnpin for streaming_rs::decode::StandardCauchyBatchDecoder
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::decode::StandardCauchyBatchDecoder
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::decode::StandardCauchyBatchDecoder
+pub struct streaming_rs::decode::StandardCauchyDecoder(_)
+impl streaming_rs::decode::StandardCauchyDecoder
+pub fn streaming_rs::decode::StandardCauchyDecoder::new(usize, usize, usize) -> core::result::Result<Self, streaming_rs::error::ConfigError>
+pub const fn streaming_rs::decode::StandardCauchyDecoder::pattern_key(&self) -> streaming_rs::decode::PatternKey
+impl streaming_rs::codec::Coded for streaming_rs::decode::StandardCauchyDecoder
+pub fn streaming_rs::decode::StandardCauchyDecoder::k(&self) -> usize
+pub fn streaming_rs::decode::StandardCauchyDecoder::m(&self) -> usize
+pub fn streaming_rs::decode::StandardCauchyDecoder::n(&self) -> usize
+pub fn streaming_rs::decode::StandardCauchyDecoder::symbol_len(&self) -> usize
+impl streaming_rs::codec::Decoder for streaming_rs::decode::StandardCauchyDecoder
+pub type streaming_rs::decode::StandardCauchyDecoder::Scratch = streaming_rs::decode::RecipeCache
+pub fn streaming_rs::decode::StandardCauchyDecoder::finalize_into(&mut self, &mut [u8]) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::StandardCauchyDecoder::finalize_into_with(&mut self, &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::StandardCauchyDecoder::rank(&self) -> usize
+pub fn streaming_rs::decode::StandardCauchyDecoder::received(&self) -> usize
+pub fn streaming_rs::decode::StandardCauchyDecoder::reset(&mut self)
+pub fn streaming_rs::decode::StandardCauchyDecoder::scratch(&self) -> Self::Scratch
+impl streaming_rs::transport::SymbolSink for streaming_rs::decode::StandardCauchyDecoder
+pub fn streaming_rs::decode::StandardCauchyDecoder::finalize(self) -> core::result::Result<alloc::vec::Vec<u8>, streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::StandardCauchyDecoder::is_complete(&self) -> bool
+pub fn streaming_rs::decode::StandardCauchyDecoder::push(&mut self, usize, &[u8]) -> core::result::Result<streaming_rs::transport::PushOutcome, streaming_rs::error::DecodeError>
+impl core::marker::Freeze for streaming_rs::decode::StandardCauchyDecoder
+impl core::marker::Send for streaming_rs::decode::StandardCauchyDecoder
+impl core::marker::Sync for streaming_rs::decode::StandardCauchyDecoder
+impl core::marker::Unpin for streaming_rs::decode::StandardCauchyDecoder
+impl core::marker::UnsafeUnpin for streaming_rs::decode::StandardCauchyDecoder
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::decode::StandardCauchyDecoder
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::decode::StandardCauchyDecoder
+pub struct streaming_rs::decode::TowerDecodeScratch(_)
+impl core::fmt::Debug for streaming_rs::decode::TowerDecodeScratch
+pub fn streaming_rs::decode::TowerDecodeScratch::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for streaming_rs::decode::TowerDecodeScratch
+impl core::marker::Send for streaming_rs::decode::TowerDecodeScratch
+impl core::marker::Sync for streaming_rs::decode::TowerDecodeScratch
+impl core::marker::Unpin for streaming_rs::decode::TowerDecodeScratch
+impl core::marker::UnsafeUnpin for streaming_rs::decode::TowerDecodeScratch
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::decode::TowerDecodeScratch
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::decode::TowerDecodeScratch
+pub struct streaming_rs::decode::TowerDecoder(_)
+impl streaming_rs::decode::TowerDecoder
+pub fn streaming_rs::decode::TowerDecoder::has_symbol(&self, usize) -> bool
+pub fn streaming_rs::decode::TowerDecoder::new(usize, usize, usize) -> core::result::Result<Self, streaming_rs::error::ConfigError>
+impl streaming_rs::codec::Coded for streaming_rs::decode::TowerDecoder
+pub fn streaming_rs::decode::TowerDecoder::k(&self) -> usize
+pub fn streaming_rs::decode::TowerDecoder::m(&self) -> usize
+pub fn streaming_rs::decode::TowerDecoder::n(&self) -> usize
+pub fn streaming_rs::decode::TowerDecoder::symbol_len(&self) -> usize
+impl streaming_rs::codec::Decoder for streaming_rs::decode::TowerDecoder
+pub type streaming_rs::decode::TowerDecoder::Scratch = streaming_rs::decode::TowerDecodeScratch
+pub fn streaming_rs::decode::TowerDecoder::finalize_into(&mut self, &mut [u8]) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::TowerDecoder::finalize_into_with(&mut self, &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::TowerDecoder::rank(&self) -> usize
+pub fn streaming_rs::decode::TowerDecoder::received(&self) -> usize
+pub fn streaming_rs::decode::TowerDecoder::reset(&mut self)
+pub fn streaming_rs::decode::TowerDecoder::scratch(&self) -> Self::Scratch
+impl streaming_rs::transport::SymbolSink for streaming_rs::decode::TowerDecoder
+pub fn streaming_rs::decode::TowerDecoder::finalize(self) -> core::result::Result<alloc::vec::Vec<u8>, streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::TowerDecoder::is_complete(&self) -> bool
+pub fn streaming_rs::decode::TowerDecoder::push(&mut self, usize, &[u8]) -> core::result::Result<streaming_rs::transport::PushOutcome, streaming_rs::error::DecodeError>
+impl core::marker::Freeze for streaming_rs::decode::TowerDecoder
+impl core::marker::Send for streaming_rs::decode::TowerDecoder
+impl core::marker::Sync for streaming_rs::decode::TowerDecoder
+impl core::marker::Unpin for streaming_rs::decode::TowerDecoder
+impl core::marker::UnsafeUnpin for streaming_rs::decode::TowerDecoder
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::decode::TowerDecoder
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::decode::TowerDecoder
+pub fn streaming_rs::decode::batch_decoder(&streaming_rs::profile::Profile) -> core::result::Result<streaming_rs::decode::AnyBatchDecoder, streaming_rs::error::ConfigError>
+pub fn streaming_rs::decode::decoder(&streaming_rs::profile::Profile) -> core::result::Result<streaming_rs::decode::AnyDecoder, streaming_rs::error::ConfigError>
+pub mod streaming_rs::encode
+pub enum streaming_rs::encode::AnyBatchEncoder
+pub streaming_rs::encode::AnyBatchEncoder::Gf16Afft(streaming_rs::encode::Gf16AfftEncoder)
+pub streaming_rs::encode::AnyBatchEncoder::Gf8Afft(streaming_rs::encode::Gf8AfftEncoder)
+pub streaming_rs::encode::AnyBatchEncoder::GoodCauchy(streaming_rs::encode::GoodCauchyBatchEncoder)
+pub streaming_rs::encode::AnyBatchEncoder::StandardCauchy(streaming_rs::encode::StandardCauchyBatchEncoder)
+impl streaming_rs::codec::BatchEncoder for streaming_rs::encode::AnyBatchEncoder
+pub type streaming_rs::encode::AnyBatchEncoder::Scratch = streaming_rs::encode::AnyEncodeScratch
+pub fn streaming_rs::encode::AnyBatchEncoder::encode_into(&self, &[u8], &mut [u8]) -> core::result::Result<(), streaming_rs::error::EncodeError>
+pub fn streaming_rs::encode::AnyBatchEncoder::encode_into_with(&self, &[u8], &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::EncodeError>
+pub fn streaming_rs::encode::AnyBatchEncoder::scratch(&self) -> Self::Scratch
+impl streaming_rs::codec::Coded for streaming_rs::encode::AnyBatchEncoder
+pub fn streaming_rs::encode::AnyBatchEncoder::k(&self) -> usize
+pub fn streaming_rs::encode::AnyBatchEncoder::m(&self) -> usize
+pub fn streaming_rs::encode::AnyBatchEncoder::n(&self) -> usize
+pub fn streaming_rs::encode::AnyBatchEncoder::symbol_len(&self) -> usize
+impl core::marker::Freeze for streaming_rs::encode::AnyBatchEncoder
+impl core::marker::Send for streaming_rs::encode::AnyBatchEncoder
+impl core::marker::Sync for streaming_rs::encode::AnyBatchEncoder
+impl core::marker::Unpin for streaming_rs::encode::AnyBatchEncoder
+impl core::marker::UnsafeUnpin for streaming_rs::encode::AnyBatchEncoder
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::encode::AnyBatchEncoder
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::encode::AnyBatchEncoder
+pub enum streaming_rs::encode::AnyEncodeScratch
+pub streaming_rs::encode::AnyEncodeScratch::Gf16Afft(streaming_rs::encode::AfftEncodeScratch)
+pub streaming_rs::encode::AnyEncodeScratch::Gf8Afft(streaming_rs::encode::AfftEncodeScratch)
+pub streaming_rs::encode::AnyEncodeScratch::Unit
+impl core::marker::Freeze for streaming_rs::encode::AnyEncodeScratch
+impl core::marker::Send for streaming_rs::encode::AnyEncodeScratch
+impl core::marker::Sync for streaming_rs::encode::AnyEncodeScratch
+impl core::marker::Unpin for streaming_rs::encode::AnyEncodeScratch
+impl core::marker::UnsafeUnpin for streaming_rs::encode::AnyEncodeScratch
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::encode::AnyEncodeScratch
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::encode::AnyEncodeScratch
+pub enum streaming_rs::encode::AnyIncrementalEncoder
+pub streaming_rs::encode::AnyIncrementalEncoder::GoodCauchy(streaming_rs::encode::GoodCauchyIncrementalEncoder)
+pub streaming_rs::encode::AnyIncrementalEncoder::Tower(streaming_rs::encode::TowerIncrementalEncoder)
+impl streaming_rs::codec::Coded for streaming_rs::encode::AnyIncrementalEncoder
+pub fn streaming_rs::encode::AnyIncrementalEncoder::k(&self) -> usize
+pub fn streaming_rs::encode::AnyIncrementalEncoder::m(&self) -> usize
+pub fn streaming_rs::encode::AnyIncrementalEncoder::n(&self) -> usize
+pub fn streaming_rs::encode::AnyIncrementalEncoder::symbol_len(&self) -> usize
+impl streaming_rs::codec::IncrementalEncoder for streaming_rs::encode::AnyIncrementalEncoder
+pub fn streaming_rs::encode::AnyIncrementalEncoder::fed_count(&self) -> usize
+pub fn streaming_rs::encode::AnyIncrementalEncoder::feed(&mut self, usize, &[u8]) -> core::result::Result<(), streaming_rs::error::EncodeError>
+pub fn streaming_rs::encode::AnyIncrementalEncoder::repair(&self, usize) -> core::result::Result<&[u8], streaming_rs::error::EncodeError>
+pub fn streaming_rs::encode::AnyIncrementalEncoder::reset(&mut self)
+impl core::marker::Freeze for streaming_rs::encode::AnyIncrementalEncoder
+impl core::marker::Send for streaming_rs::encode::AnyIncrementalEncoder
+impl core::marker::Sync for streaming_rs::encode::AnyIncrementalEncoder
+impl core::marker::Unpin for streaming_rs::encode::AnyIncrementalEncoder
+impl core::marker::UnsafeUnpin for streaming_rs::encode::AnyIncrementalEncoder
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::encode::AnyIncrementalEncoder
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::encode::AnyIncrementalEncoder
+pub struct streaming_rs::encode::AfftEncodeScratch(_)
+impl streaming_rs::encode::AfftEncodeScratch
+pub fn streaming_rs::encode::AfftEncodeScratch::new() -> Self
+impl core::default::Default for streaming_rs::encode::AfftEncodeScratch
+pub fn streaming_rs::encode::AfftEncodeScratch::default() -> Self
+impl core::fmt::Debug for streaming_rs::encode::AfftEncodeScratch
+pub fn streaming_rs::encode::AfftEncodeScratch::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Freeze for streaming_rs::encode::AfftEncodeScratch
+impl core::marker::Send for streaming_rs::encode::AfftEncodeScratch
+impl core::marker::Sync for streaming_rs::encode::AfftEncodeScratch
+impl core::marker::Unpin for streaming_rs::encode::AfftEncodeScratch
+impl core::marker::UnsafeUnpin for streaming_rs::encode::AfftEncodeScratch
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::encode::AfftEncodeScratch
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::encode::AfftEncodeScratch
+pub struct streaming_rs::encode::Gf16AfftEncoder(_)
+impl streaming_rs::encode::Gf16AfftEncoder
+pub fn streaming_rs::encode::Gf16AfftEncoder::new(usize, usize, usize) -> core::result::Result<Self, streaming_rs::error::ConfigError>
+pub const fn streaming_rs::encode::Gf16AfftEncoder::padded_k(&self) -> usize
+pub const fn streaming_rs::encode::Gf16AfftEncoder::transform_size(&self) -> usize
+impl core::fmt::Debug for streaming_rs::encode::Gf16AfftEncoder
+pub fn streaming_rs::encode::Gf16AfftEncoder::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl streaming_rs::codec::BatchEncoder for streaming_rs::encode::Gf16AfftEncoder
+pub type streaming_rs::encode::Gf16AfftEncoder::Scratch = streaming_rs::encode::AfftEncodeScratch
+pub fn streaming_rs::encode::Gf16AfftEncoder::encode_into(&self, &[u8], &mut [u8]) -> core::result::Result<(), streaming_rs::error::EncodeError>
+pub fn streaming_rs::encode::Gf16AfftEncoder::encode_into_with(&self, &[u8], &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::EncodeError>
+pub fn streaming_rs::encode::Gf16AfftEncoder::scratch(&self) -> Self::Scratch
+impl streaming_rs::codec::Coded for streaming_rs::encode::Gf16AfftEncoder
+pub fn streaming_rs::encode::Gf16AfftEncoder::k(&self) -> usize
+pub fn streaming_rs::encode::Gf16AfftEncoder::m(&self) -> usize
+pub fn streaming_rs::encode::Gf16AfftEncoder::n(&self) -> usize
+pub fn streaming_rs::encode::Gf16AfftEncoder::symbol_len(&self) -> usize
+impl core::marker::Freeze for streaming_rs::encode::Gf16AfftEncoder
+impl core::marker::Send for streaming_rs::encode::Gf16AfftEncoder
+impl core::marker::Sync for streaming_rs::encode::Gf16AfftEncoder
+impl core::marker::Unpin for streaming_rs::encode::Gf16AfftEncoder
+impl core::marker::UnsafeUnpin for streaming_rs::encode::Gf16AfftEncoder
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::encode::Gf16AfftEncoder
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::encode::Gf16AfftEncoder
+pub struct streaming_rs::encode::Gf8AfftEncoder(_)
+impl streaming_rs::encode::Gf8AfftEncoder
+pub fn streaming_rs::encode::Gf8AfftEncoder::new(usize, usize, usize) -> core::result::Result<Self, streaming_rs::error::ConfigError>
+pub const fn streaming_rs::encode::Gf8AfftEncoder::padded_k(&self) -> usize
+pub const fn streaming_rs::encode::Gf8AfftEncoder::transform_size(&self) -> usize
+impl core::fmt::Debug for streaming_rs::encode::Gf8AfftEncoder
+pub fn streaming_rs::encode::Gf8AfftEncoder::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl streaming_rs::codec::BatchEncoder for streaming_rs::encode::Gf8AfftEncoder
+pub type streaming_rs::encode::Gf8AfftEncoder::Scratch = streaming_rs::encode::AfftEncodeScratch
+pub fn streaming_rs::encode::Gf8AfftEncoder::encode_into(&self, &[u8], &mut [u8]) -> core::result::Result<(), streaming_rs::error::EncodeError>
+pub fn streaming_rs::encode::Gf8AfftEncoder::encode_into_with(&self, &[u8], &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::EncodeError>
+pub fn streaming_rs::encode::Gf8AfftEncoder::scratch(&self) -> Self::Scratch
+impl streaming_rs::codec::Coded for streaming_rs::encode::Gf8AfftEncoder
+pub fn streaming_rs::encode::Gf8AfftEncoder::k(&self) -> usize
+pub fn streaming_rs::encode::Gf8AfftEncoder::m(&self) -> usize
+pub fn streaming_rs::encode::Gf8AfftEncoder::n(&self) -> usize
+pub fn streaming_rs::encode::Gf8AfftEncoder::symbol_len(&self) -> usize
+impl core::marker::Freeze for streaming_rs::encode::Gf8AfftEncoder
+impl core::marker::Send for streaming_rs::encode::Gf8AfftEncoder
+impl core::marker::Sync for streaming_rs::encode::Gf8AfftEncoder
+impl core::marker::Unpin for streaming_rs::encode::Gf8AfftEncoder
+impl core::marker::UnsafeUnpin for streaming_rs::encode::Gf8AfftEncoder
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::encode::Gf8AfftEncoder
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::encode::Gf8AfftEncoder
+pub struct streaming_rs::encode::GoodCauchyBatchEncoder(_)
+impl streaming_rs::encode::GoodCauchyBatchEncoder
+pub fn streaming_rs::encode::GoodCauchyBatchEncoder::new(usize, usize, usize) -> core::result::Result<Self, streaming_rs::error::ConfigError>
+impl core::clone::Clone for streaming_rs::encode::GoodCauchyBatchEncoder
+pub fn streaming_rs::encode::GoodCauchyBatchEncoder::clone(&self) -> Self
+impl core::fmt::Debug for streaming_rs::encode::GoodCauchyBatchEncoder
+pub fn streaming_rs::encode::GoodCauchyBatchEncoder::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl streaming_rs::codec::BatchEncoder for streaming_rs::encode::GoodCauchyBatchEncoder
+pub type streaming_rs::encode::GoodCauchyBatchEncoder::Scratch = ()
+pub fn streaming_rs::encode::GoodCauchyBatchEncoder::encode_into(&self, &[u8], &mut [u8]) -> core::result::Result<(), streaming_rs::error::EncodeError>
+pub fn streaming_rs::encode::GoodCauchyBatchEncoder::encode_into_with(&self, &[u8], &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::EncodeError>
+pub fn streaming_rs::encode::GoodCauchyBatchEncoder::scratch(&self)
+impl streaming_rs::codec::Coded for streaming_rs::encode::GoodCauchyBatchEncoder
+pub fn streaming_rs::encode::GoodCauchyBatchEncoder::k(&self) -> usize
+pub fn streaming_rs::encode::GoodCauchyBatchEncoder::m(&self) -> usize
+pub fn streaming_rs::encode::GoodCauchyBatchEncoder::n(&self) -> usize
+pub fn streaming_rs::encode::GoodCauchyBatchEncoder::symbol_len(&self) -> usize
+impl core::marker::Freeze for streaming_rs::encode::GoodCauchyBatchEncoder
+impl core::marker::Send for streaming_rs::encode::GoodCauchyBatchEncoder
+impl core::marker::Sync for streaming_rs::encode::GoodCauchyBatchEncoder
+impl core::marker::Unpin for streaming_rs::encode::GoodCauchyBatchEncoder
+impl core::marker::UnsafeUnpin for streaming_rs::encode::GoodCauchyBatchEncoder
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::encode::GoodCauchyBatchEncoder
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::encode::GoodCauchyBatchEncoder
+pub struct streaming_rs::encode::GoodCauchyIncrementalEncoder(_)
+impl streaming_rs::encode::GoodCauchyIncrementalEncoder
+pub fn streaming_rs::encode::GoodCauchyIncrementalEncoder::new(usize, usize, usize) -> core::result::Result<Self, streaming_rs::error::ConfigError>
+impl streaming_rs::codec::Coded for streaming_rs::encode::GoodCauchyIncrementalEncoder
+pub fn streaming_rs::encode::GoodCauchyIncrementalEncoder::k(&self) -> usize
+pub fn streaming_rs::encode::GoodCauchyIncrementalEncoder::m(&self) -> usize
+pub fn streaming_rs::encode::GoodCauchyIncrementalEncoder::n(&self) -> usize
+pub fn streaming_rs::encode::GoodCauchyIncrementalEncoder::symbol_len(&self) -> usize
+impl streaming_rs::codec::IncrementalEncoder for streaming_rs::encode::GoodCauchyIncrementalEncoder
+pub fn streaming_rs::encode::GoodCauchyIncrementalEncoder::fed_count(&self) -> usize
+pub fn streaming_rs::encode::GoodCauchyIncrementalEncoder::feed(&mut self, usize, &[u8]) -> core::result::Result<(), streaming_rs::error::EncodeError>
+pub fn streaming_rs::encode::GoodCauchyIncrementalEncoder::repair(&self, usize) -> core::result::Result<&[u8], streaming_rs::error::EncodeError>
+pub fn streaming_rs::encode::GoodCauchyIncrementalEncoder::reset(&mut self)
+impl core::marker::Freeze for streaming_rs::encode::GoodCauchyIncrementalEncoder
+impl core::marker::Send for streaming_rs::encode::GoodCauchyIncrementalEncoder
+impl core::marker::Sync for streaming_rs::encode::GoodCauchyIncrementalEncoder
+impl core::marker::Unpin for streaming_rs::encode::GoodCauchyIncrementalEncoder
+impl core::marker::UnsafeUnpin for streaming_rs::encode::GoodCauchyIncrementalEncoder
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::encode::GoodCauchyIncrementalEncoder
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::encode::GoodCauchyIncrementalEncoder
+pub struct streaming_rs::encode::StandardCauchyBatchEncoder(_)
+impl streaming_rs::encode::StandardCauchyBatchEncoder
+pub fn streaming_rs::encode::StandardCauchyBatchEncoder::new(usize, usize, usize) -> core::result::Result<Self, streaming_rs::error::ConfigError>
+impl core::clone::Clone for streaming_rs::encode::StandardCauchyBatchEncoder
+pub fn streaming_rs::encode::StandardCauchyBatchEncoder::clone(&self) -> Self
+impl core::fmt::Debug for streaming_rs::encode::StandardCauchyBatchEncoder
+pub fn streaming_rs::encode::StandardCauchyBatchEncoder::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl streaming_rs::codec::BatchEncoder for streaming_rs::encode::StandardCauchyBatchEncoder
+pub type streaming_rs::encode::StandardCauchyBatchEncoder::Scratch = ()
+pub fn streaming_rs::encode::StandardCauchyBatchEncoder::encode_into(&self, &[u8], &mut [u8]) -> core::result::Result<(), streaming_rs::error::EncodeError>
+pub fn streaming_rs::encode::StandardCauchyBatchEncoder::encode_into_with(&self, &[u8], &mut [u8], &mut Self::Scratch) -> core::result::Result<(), streaming_rs::error::EncodeError>
+pub fn streaming_rs::encode::StandardCauchyBatchEncoder::scratch(&self)
+impl streaming_rs::codec::Coded for streaming_rs::encode::StandardCauchyBatchEncoder
+pub fn streaming_rs::encode::StandardCauchyBatchEncoder::k(&self) -> usize
+pub fn streaming_rs::encode::StandardCauchyBatchEncoder::m(&self) -> usize
+pub fn streaming_rs::encode::StandardCauchyBatchEncoder::n(&self) -> usize
+pub fn streaming_rs::encode::StandardCauchyBatchEncoder::symbol_len(&self) -> usize
+impl core::marker::Freeze for streaming_rs::encode::StandardCauchyBatchEncoder
+impl core::marker::Send for streaming_rs::encode::StandardCauchyBatchEncoder
+impl core::marker::Sync for streaming_rs::encode::StandardCauchyBatchEncoder
+impl core::marker::Unpin for streaming_rs::encode::StandardCauchyBatchEncoder
+impl core::marker::UnsafeUnpin for streaming_rs::encode::StandardCauchyBatchEncoder
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::encode::StandardCauchyBatchEncoder
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::encode::StandardCauchyBatchEncoder
+pub struct streaming_rs::encode::TowerIncrementalEncoder(_)
+impl streaming_rs::encode::TowerIncrementalEncoder
+pub fn streaming_rs::encode::TowerIncrementalEncoder::new(usize, usize, usize) -> core::result::Result<Self, streaming_rs::error::ConfigError>
+impl streaming_rs::codec::Coded for streaming_rs::encode::TowerIncrementalEncoder
+pub fn streaming_rs::encode::TowerIncrementalEncoder::k(&self) -> usize
+pub fn streaming_rs::encode::TowerIncrementalEncoder::m(&self) -> usize
+pub fn streaming_rs::encode::TowerIncrementalEncoder::n(&self) -> usize
+pub fn streaming_rs::encode::TowerIncrementalEncoder::symbol_len(&self) -> usize
+impl streaming_rs::codec::IncrementalEncoder for streaming_rs::encode::TowerIncrementalEncoder
+pub fn streaming_rs::encode::TowerIncrementalEncoder::fed_count(&self) -> usize
+pub fn streaming_rs::encode::TowerIncrementalEncoder::feed(&mut self, usize, &[u8]) -> core::result::Result<(), streaming_rs::error::EncodeError>
+pub fn streaming_rs::encode::TowerIncrementalEncoder::repair(&self, usize) -> core::result::Result<&[u8], streaming_rs::error::EncodeError>
+pub fn streaming_rs::encode::TowerIncrementalEncoder::reset(&mut self)
+impl core::marker::Freeze for streaming_rs::encode::TowerIncrementalEncoder
+impl core::marker::Send for streaming_rs::encode::TowerIncrementalEncoder
+impl core::marker::Sync for streaming_rs::encode::TowerIncrementalEncoder
+impl core::marker::Unpin for streaming_rs::encode::TowerIncrementalEncoder
+impl core::marker::UnsafeUnpin for streaming_rs::encode::TowerIncrementalEncoder
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::encode::TowerIncrementalEncoder
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::encode::TowerIncrementalEncoder
+pub fn streaming_rs::encode::batch_encoder(&streaming_rs::profile::Profile) -> core::result::Result<streaming_rs::encode::AnyBatchEncoder, streaming_rs::error::ConfigError>
+pub fn streaming_rs::encode::incremental_encoder(&streaming_rs::profile::Profile) -> core::result::Result<streaming_rs::encode::AnyIncrementalEncoder, streaming_rs::error::ConfigError>
+pub mod streaming_rs::error
+#[non_exhaustive] pub enum streaming_rs::error::ConfigError
+pub streaming_rs::error::ConfigError::OddSymbolLen
+pub streaming_rs::error::ConfigError::TooManySymbols
+pub streaming_rs::error::ConfigError::TooManySymbols::cap: usize
+pub streaming_rs::error::ConfigError::UnsupportedMode
+pub streaming_rs::error::ConfigError::UnsupportedMode::engine: streaming_rs::profile::Engine
+pub streaming_rs::error::ConfigError::ZeroDimension
+pub streaming_rs::error::ConfigError::ZeroSymbolLen
+impl core::clone::Clone for streaming_rs::error::ConfigError
+pub fn streaming_rs::error::ConfigError::clone(&self) -> Self
+impl core::cmp::Eq for streaming_rs::error::ConfigError
+pub fn streaming_rs::error::ConfigError::assert_fields_are_eq(&self)
+impl core::cmp::PartialEq for streaming_rs::error::ConfigError
+pub fn streaming_rs::error::ConfigError::eq(&self, &Self) -> bool
+impl core::error::Error for streaming_rs::error::ConfigError
+impl core::fmt::Debug for streaming_rs::error::ConfigError
+pub fn streaming_rs::error::ConfigError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for streaming_rs::error::ConfigError
+pub fn streaming_rs::error::ConfigError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for streaming_rs::error::ConfigError
+impl core::marker::Freeze for streaming_rs::error::ConfigError
+impl core::marker::Send for streaming_rs::error::ConfigError
+impl core::marker::Sync for streaming_rs::error::ConfigError
+impl core::marker::Unpin for streaming_rs::error::ConfigError
+impl core::marker::UnsafeUnpin for streaming_rs::error::ConfigError
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::error::ConfigError
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::error::ConfigError
+#[non_exhaustive] pub enum streaming_rs::error::DecodeError
+pub streaming_rs::error::DecodeError::DuplicateIndex
+pub streaming_rs::error::DecodeError::DuplicateIndex::index: usize
+pub streaming_rs::error::DecodeError::IndexOutOfRange
+pub streaming_rs::error::DecodeError::IndexOutOfRange::index: usize
+pub streaming_rs::error::DecodeError::IndexOutOfRange::n: usize
+pub streaming_rs::error::DecodeError::InsufficientRank
+pub streaming_rs::error::DecodeError::InsufficientRank::k: usize
+pub streaming_rs::error::DecodeError::InsufficientRank::rank: usize
+pub streaming_rs::error::DecodeError::ScratchMismatch
+pub streaming_rs::error::DecodeError::TooManySymbols
+pub streaming_rs::error::DecodeError::TooManySymbols::cap: usize
+pub streaming_rs::error::DecodeError::TooManySymbols::received: usize
+pub streaming_rs::error::DecodeError::UnexpectedIndex
+pub streaming_rs::error::DecodeError::UnexpectedIndex::index: usize
+pub streaming_rs::error::DecodeError::WrongCount
+pub streaming_rs::error::DecodeError::WrongCount::expected: usize
+pub streaming_rs::error::DecodeError::WrongCount::got: usize
+pub streaming_rs::error::DecodeError::WrongOutputLen
+pub streaming_rs::error::DecodeError::WrongOutputLen::expected: usize
+pub streaming_rs::error::DecodeError::WrongOutputLen::got: usize
+pub streaming_rs::error::DecodeError::WrongPayloadLen
+pub streaming_rs::error::DecodeError::WrongPayloadLen::expected: usize
+pub streaming_rs::error::DecodeError::WrongPayloadLen::got: usize
+impl core::clone::Clone for streaming_rs::error::DecodeError
+pub fn streaming_rs::error::DecodeError::clone(&self) -> Self
+impl core::cmp::Eq for streaming_rs::error::DecodeError
+pub fn streaming_rs::error::DecodeError::assert_fields_are_eq(&self)
+impl core::cmp::PartialEq for streaming_rs::error::DecodeError
+pub fn streaming_rs::error::DecodeError::eq(&self, &Self) -> bool
+impl core::error::Error for streaming_rs::error::DecodeError
+impl core::fmt::Debug for streaming_rs::error::DecodeError
+pub fn streaming_rs::error::DecodeError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for streaming_rs::error::DecodeError
+pub fn streaming_rs::error::DecodeError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for streaming_rs::error::DecodeError
+impl core::marker::Freeze for streaming_rs::error::DecodeError
+impl core::marker::Send for streaming_rs::error::DecodeError
+impl core::marker::Sync for streaming_rs::error::DecodeError
+impl core::marker::Unpin for streaming_rs::error::DecodeError
+impl core::marker::UnsafeUnpin for streaming_rs::error::DecodeError
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::error::DecodeError
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::error::DecodeError
+#[non_exhaustive] pub enum streaming_rs::error::EncodeError
+pub streaming_rs::error::EncodeError::DuplicateData
+pub streaming_rs::error::EncodeError::DuplicateData::index: usize
+pub streaming_rs::error::EncodeError::IndexOutOfRange
+pub streaming_rs::error::EncodeError::IndexOutOfRange::index: usize
+pub streaming_rs::error::EncodeError::IndexOutOfRange::n: usize
+pub streaming_rs::error::EncodeError::ScratchMismatch
+pub streaming_rs::error::EncodeError::WrongInputLen
+pub streaming_rs::error::EncodeError::WrongInputLen::expected: usize
+pub streaming_rs::error::EncodeError::WrongInputLen::got: usize
+pub streaming_rs::error::EncodeError::WrongOutputLen
+pub streaming_rs::error::EncodeError::WrongOutputLen::expected: usize
+pub streaming_rs::error::EncodeError::WrongOutputLen::got: usize
+pub streaming_rs::error::EncodeError::WrongPayloadLen
+pub streaming_rs::error::EncodeError::WrongPayloadLen::expected: usize
+pub streaming_rs::error::EncodeError::WrongPayloadLen::got: usize
+impl core::clone::Clone for streaming_rs::error::EncodeError
+pub fn streaming_rs::error::EncodeError::clone(&self) -> Self
+impl core::cmp::Eq for streaming_rs::error::EncodeError
+pub fn streaming_rs::error::EncodeError::assert_fields_are_eq(&self)
+impl core::cmp::PartialEq for streaming_rs::error::EncodeError
+pub fn streaming_rs::error::EncodeError::eq(&self, &Self) -> bool
+impl core::error::Error for streaming_rs::error::EncodeError
+impl core::fmt::Debug for streaming_rs::error::EncodeError
+pub fn streaming_rs::error::EncodeError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::fmt::Display for streaming_rs::error::EncodeError
+pub fn streaming_rs::error::EncodeError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for streaming_rs::error::EncodeError
+impl core::marker::Freeze for streaming_rs::error::EncodeError
+impl core::marker::Send for streaming_rs::error::EncodeError
+impl core::marker::Sync for streaming_rs::error::EncodeError
+impl core::marker::Unpin for streaming_rs::error::EncodeError
+impl core::marker::UnsafeUnpin for streaming_rs::error::EncodeError
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::error::EncodeError
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::error::EncodeError
+pub mod streaming_rs::profile
+pub enum streaming_rs::profile::Engine
+pub streaming_rs::profile::Engine::Gf16Afft
+pub streaming_rs::profile::Engine::Gf8Afft
+pub streaming_rs::profile::Engine::GoodCauchy
+pub streaming_rs::profile::Engine::StandardCauchy
+pub streaming_rs::profile::Engine::Tower
+impl streaming_rs::profile::Engine
+pub const fn streaming_rs::profile::Engine::field(self) -> streaming_rs::profile::Field
+impl core::clone::Clone for streaming_rs::profile::Engine
+pub fn streaming_rs::profile::Engine::clone(&self) -> Self
+impl core::clone::TrivialClone for streaming_rs::profile::Engine
+impl core::cmp::Eq for streaming_rs::profile::Engine
+impl core::cmp::PartialEq for streaming_rs::profile::Engine
+pub fn streaming_rs::profile::Engine::eq(&self, &Self) -> bool
+impl core::fmt::Debug for streaming_rs::profile::Engine
+pub fn streaming_rs::profile::Engine::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for streaming_rs::profile::Engine
+pub fn streaming_rs::profile::Engine::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for streaming_rs::profile::Engine
+impl core::marker::StructuralPartialEq for streaming_rs::profile::Engine
+impl core::marker::Freeze for streaming_rs::profile::Engine
+impl core::marker::Send for streaming_rs::profile::Engine
+impl core::marker::Sync for streaming_rs::profile::Engine
+impl core::marker::Unpin for streaming_rs::profile::Engine
+impl core::marker::UnsafeUnpin for streaming_rs::profile::Engine
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::profile::Engine
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::profile::Engine
+pub enum streaming_rs::profile::Field
+pub streaming_rs::profile::Field::Gf256
+pub streaming_rs::profile::Field::Gf65536
+impl core::clone::Clone for streaming_rs::profile::Field
+pub fn streaming_rs::profile::Field::clone(&self) -> Self
+impl core::clone::TrivialClone for streaming_rs::profile::Field
+impl core::cmp::Eq for streaming_rs::profile::Field
+impl core::cmp::PartialEq for streaming_rs::profile::Field
+pub fn streaming_rs::profile::Field::eq(&self, &Self) -> bool
+impl core::fmt::Debug for streaming_rs::profile::Field
+pub fn streaming_rs::profile::Field::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for streaming_rs::profile::Field
+impl core::marker::StructuralPartialEq for streaming_rs::profile::Field
+impl core::marker::Freeze for streaming_rs::profile::Field
+impl core::marker::Send for streaming_rs::profile::Field
+impl core::marker::Sync for streaming_rs::profile::Field
+impl core::marker::Unpin for streaming_rs::profile::Field
+impl core::marker::UnsafeUnpin for streaming_rs::profile::Field
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::profile::Field
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::profile::Field
+pub enum streaming_rs::profile::Gf16Engine
+pub streaming_rs::profile::Gf16Engine::Afft
+pub streaming_rs::profile::Gf16Engine::Tower
+impl core::clone::Clone for streaming_rs::profile::Gf16Engine
+pub fn streaming_rs::profile::Gf16Engine::clone(&self) -> Self
+impl core::clone::TrivialClone for streaming_rs::profile::Gf16Engine
+impl core::cmp::Eq for streaming_rs::profile::Gf16Engine
+impl core::cmp::PartialEq for streaming_rs::profile::Gf16Engine
+pub fn streaming_rs::profile::Gf16Engine::eq(&self, &Self) -> bool
+impl core::fmt::Debug for streaming_rs::profile::Gf16Engine
+pub fn streaming_rs::profile::Gf16Engine::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for streaming_rs::profile::Gf16Engine
+impl core::marker::StructuralPartialEq for streaming_rs::profile::Gf16Engine
+impl core::marker::Freeze for streaming_rs::profile::Gf16Engine
+impl core::marker::Send for streaming_rs::profile::Gf16Engine
+impl core::marker::Sync for streaming_rs::profile::Gf16Engine
+impl core::marker::Unpin for streaming_rs::profile::Gf16Engine
+impl core::marker::UnsafeUnpin for streaming_rs::profile::Gf16Engine
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::profile::Gf16Engine
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::profile::Gf16Engine
+pub enum streaming_rs::profile::Gf8Engine
+pub streaming_rs::profile::Gf8Engine::Afft
+pub streaming_rs::profile::Gf8Engine::GoodCauchy
+pub streaming_rs::profile::Gf8Engine::StandardCauchy
+impl core::clone::Clone for streaming_rs::profile::Gf8Engine
+pub fn streaming_rs::profile::Gf8Engine::clone(&self) -> Self
+impl core::clone::TrivialClone for streaming_rs::profile::Gf8Engine
+impl core::cmp::Eq for streaming_rs::profile::Gf8Engine
+impl core::cmp::PartialEq for streaming_rs::profile::Gf8Engine
+pub fn streaming_rs::profile::Gf8Engine::eq(&self, &Self) -> bool
+impl core::fmt::Debug for streaming_rs::profile::Gf8Engine
+pub fn streaming_rs::profile::Gf8Engine::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for streaming_rs::profile::Gf8Engine
+impl core::marker::StructuralPartialEq for streaming_rs::profile::Gf8Engine
+impl core::marker::Freeze for streaming_rs::profile::Gf8Engine
+impl core::marker::Send for streaming_rs::profile::Gf8Engine
+impl core::marker::Sync for streaming_rs::profile::Gf8Engine
+impl core::marker::Unpin for streaming_rs::profile::Gf8Engine
+impl core::marker::UnsafeUnpin for streaming_rs::profile::Gf8Engine
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::profile::Gf8Engine
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::profile::Gf8Engine
+pub struct streaming_rs::profile::Profile
+impl streaming_rs::profile::Profile
+pub const fn streaming_rs::profile::Profile::engine(&self) -> streaming_rs::profile::Engine
+pub const fn streaming_rs::profile::Profile::field(&self) -> streaming_rs::profile::Field
+pub const fn streaming_rs::profile::Profile::k(&self) -> usize
+pub const fn streaming_rs::profile::Profile::m(&self) -> usize
+pub const fn streaming_rs::profile::Profile::n(&self) -> usize
+pub fn streaming_rs::profile::Profile::recommended(streaming_rs::profile::Field, usize, usize, usize) -> core::result::Result<Self, streaming_rs::error::ConfigError>
+pub fn streaming_rs::profile::Profile::resolve(streaming_rs::profile::Engine, usize, usize, usize) -> core::result::Result<Self, streaming_rs::error::ConfigError>
+pub const fn streaming_rs::profile::Profile::symbol_len(&self) -> usize
+impl core::clone::Clone for streaming_rs::profile::Profile
+pub fn streaming_rs::profile::Profile::clone(&self) -> Self
+impl core::clone::TrivialClone for streaming_rs::profile::Profile
+impl core::cmp::Eq for streaming_rs::profile::Profile
+pub fn streaming_rs::profile::Profile::assert_fields_are_eq(&self)
+impl core::cmp::PartialEq for streaming_rs::profile::Profile
+pub fn streaming_rs::profile::Profile::eq(&self, &Self) -> bool
+impl core::fmt::Debug for streaming_rs::profile::Profile
+pub fn streaming_rs::profile::Profile::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for streaming_rs::profile::Profile
+impl core::marker::StructuralPartialEq for streaming_rs::profile::Profile
+impl core::marker::Freeze for streaming_rs::profile::Profile
+impl core::marker::Send for streaming_rs::profile::Profile
+impl core::marker::Sync for streaming_rs::profile::Profile
+impl core::marker::Unpin for streaming_rs::profile::Profile
+impl core::marker::UnsafeUnpin for streaming_rs::profile::Profile
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::profile::Profile
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::profile::Profile
+pub fn streaming_rs::profile::recommended_gf16_engine(usize, usize) -> streaming_rs::profile::Gf16Engine
+pub fn streaming_rs::profile::recommended_gf8_engine(usize, usize) -> streaming_rs::profile::Gf8Engine
+pub mod streaming_rs::transport
+pub enum streaming_rs::transport::PushOutcome
+pub streaming_rs::transport::PushOutcome::Advanced
+pub streaming_rs::transport::PushOutcome::Advanced::rank: usize
+pub streaming_rs::transport::PushOutcome::Advanced::received: usize
+pub streaming_rs::transport::PushOutcome::Complete
+pub streaming_rs::transport::PushOutcome::Dependent
+impl core::clone::Clone for streaming_rs::transport::PushOutcome
+pub fn streaming_rs::transport::PushOutcome::clone(&self) -> Self
+impl core::clone::TrivialClone for streaming_rs::transport::PushOutcome
+impl core::cmp::Eq for streaming_rs::transport::PushOutcome
+pub fn streaming_rs::transport::PushOutcome::assert_fields_are_eq(&self)
+impl core::cmp::PartialEq for streaming_rs::transport::PushOutcome
+pub fn streaming_rs::transport::PushOutcome::eq(&self, &Self) -> bool
+impl core::fmt::Debug for streaming_rs::transport::PushOutcome
+pub fn streaming_rs::transport::PushOutcome::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::Copy for streaming_rs::transport::PushOutcome
+impl core::marker::StructuralPartialEq for streaming_rs::transport::PushOutcome
+impl core::marker::Freeze for streaming_rs::transport::PushOutcome
+impl core::marker::Send for streaming_rs::transport::PushOutcome
+impl core::marker::Sync for streaming_rs::transport::PushOutcome
+impl core::marker::Unpin for streaming_rs::transport::PushOutcome
+impl core::marker::UnsafeUnpin for streaming_rs::transport::PushOutcome
+impl core::panic::unwind_safe::RefUnwindSafe for streaming_rs::transport::PushOutcome
+impl core::panic::unwind_safe::UnwindSafe for streaming_rs::transport::PushOutcome
+pub trait streaming_rs::transport::SymbolSink
+pub fn streaming_rs::transport::SymbolSink::finalize(self) -> core::result::Result<alloc::vec::Vec<u8>, streaming_rs::error::DecodeError>
+pub fn streaming_rs::transport::SymbolSink::is_complete(&self) -> bool
+pub fn streaming_rs::transport::SymbolSink::push(&mut self, usize, &[u8]) -> core::result::Result<streaming_rs::transport::PushOutcome, streaming_rs::error::DecodeError>
+impl streaming_rs::transport::SymbolSink for streaming_rs::decode::AnyDecoder
+pub fn streaming_rs::decode::AnyDecoder::finalize(self) -> core::result::Result<alloc::vec::Vec<u8>, streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::AnyDecoder::is_complete(&self) -> bool
+pub fn streaming_rs::decode::AnyDecoder::push(&mut self, usize, &[u8]) -> core::result::Result<streaming_rs::transport::PushOutcome, streaming_rs::error::DecodeError>
+impl streaming_rs::transport::SymbolSink for streaming_rs::decode::Gf16AfftDecoder
+pub fn streaming_rs::decode::Gf16AfftDecoder::finalize(self) -> core::result::Result<alloc::vec::Vec<u8>, streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::Gf16AfftDecoder::is_complete(&self) -> bool
+pub fn streaming_rs::decode::Gf16AfftDecoder::push(&mut self, usize, &[u8]) -> core::result::Result<streaming_rs::transport::PushOutcome, streaming_rs::error::DecodeError>
+impl streaming_rs::transport::SymbolSink for streaming_rs::decode::Gf8AfftDecoder
+pub fn streaming_rs::decode::Gf8AfftDecoder::finalize(self) -> core::result::Result<alloc::vec::Vec<u8>, streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::Gf8AfftDecoder::is_complete(&self) -> bool
+pub fn streaming_rs::decode::Gf8AfftDecoder::push(&mut self, usize, &[u8]) -> core::result::Result<streaming_rs::transport::PushOutcome, streaming_rs::error::DecodeError>
+impl streaming_rs::transport::SymbolSink for streaming_rs::decode::GoodCauchyDecoder
+pub fn streaming_rs::decode::GoodCauchyDecoder::finalize(self) -> core::result::Result<alloc::vec::Vec<u8>, streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::GoodCauchyDecoder::is_complete(&self) -> bool
+pub fn streaming_rs::decode::GoodCauchyDecoder::push(&mut self, usize, &[u8]) -> core::result::Result<streaming_rs::transport::PushOutcome, streaming_rs::error::DecodeError>
+impl streaming_rs::transport::SymbolSink for streaming_rs::decode::StandardCauchyDecoder
+pub fn streaming_rs::decode::StandardCauchyDecoder::finalize(self) -> core::result::Result<alloc::vec::Vec<u8>, streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::StandardCauchyDecoder::is_complete(&self) -> bool
+pub fn streaming_rs::decode::StandardCauchyDecoder::push(&mut self, usize, &[u8]) -> core::result::Result<streaming_rs::transport::PushOutcome, streaming_rs::error::DecodeError>
+impl streaming_rs::transport::SymbolSink for streaming_rs::decode::TowerDecoder
+pub fn streaming_rs::decode::TowerDecoder::finalize(self) -> core::result::Result<alloc::vec::Vec<u8>, streaming_rs::error::DecodeError>
+pub fn streaming_rs::decode::TowerDecoder::is_complete(&self) -> bool
+pub fn streaming_rs::decode::TowerDecoder::push(&mut self, usize, &[u8]) -> core::result::Result<streaming_rs::transport::PushOutcome, streaming_rs::error::DecodeError>
+pub mod streaming_rs::wire
+pub type streaming_rs::wire::Gf256 = fgf::field::finite_field::FiniteField<2, 8, fgf::field::binary::poly::Polynomial<AES>>
+pub type streaming_rs::wire::Gf65536 = fgf::field::finite_field::FiniteField<2, 16, fgf::field::extension::Extension<fgf::field::binary::tower::Rijndael16, 2>>
+# external re-exports

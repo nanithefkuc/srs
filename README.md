@@ -3,255 +3,134 @@
 > to check for regressions, things may break. Audit the code yourself, or with
 > your own agent before using.
 
-# SRS — Systematic Reed–Solomon erasure coding
+# `streaming-rs-codec`
 
-SRS is a systematic Reed–Solomon erasure-coding library for Rust, covering
-**GF(256)** and **GF(65536)** behind one unified API. It is built for
-streaming transports: data symbols can be put on the wire before any repair is
-computed, received symbols are recorded cheaply as they arrive, and payload
-reconstruction is deferred until enough symbols are present.
+Systematic Reed-Solomon erasure coding for Rust, covering **GF(256)** and
+**GF(65536)** behind one unified API. Built for streaming transports: data
+symbols go on the wire before any repair is computed, received symbols are
+recorded cheaply as they arrive, and payload reconstruction is deferred until
+`k` independent symbols are present.
 
-Five engines across two fields — Cauchy-matrix and additive-FFT constructions —
-are selected per block geometry behind one trait family. The name is no longer
-Cauchy-specific because the library no longer is.
-
-Field arithmetic comes from [`fgf`](https://github.com/nanithefkuc/fgf), GF
-linear algebra from [`gfm`](https://github.com/nanithefkuc/gfm), and additive
-transforms from
-[`butterfly-fft`](https://github.com/nanithefkuc/butterfly-fft). SRS owns the
-wire format, codec shells, RS-specific AFFT algorithms, and erasure recipes.
-
-> **Not on crates.io.** `srs` is taken there, and `fgf` on crates.io is an
-> unrelated abandoned fork of `ff` for prime-field zero-knowledge work — not the
-> binary-field library this crate depends on. Consume SRS as a git dependency:
->
-> ```toml
-> srs = { git = "https://github.com/nanithefkuc/srs.git" }
-> ```
+The crate name is `streaming-rs-codec` with library import name `streaming_rs`.
+It is `#![no_std]` + `alloc` when default features are disabled and enforces
+`#![forbid(unsafe_code)]`.
 
 ## What it does
 
-A codeword is `n = k + m` symbols: `k` original **data** symbols at indices
-`0..k` and `m` **repair** symbols at indices `k..n`. Every symbol is
-`symbol_len` bytes. The code is *MDS* (maximum distance separable): the original
-data is recoverable from **any `k` distinct symbols** of the codeword, as long as
-the sender and receiver use the same profile.
+A codeword has `n = k + m` symbols: `k` systematic data symbols (`0..k`) and
+`m` repair symbols (`k..n`), each `symbol_len` bytes. Any `k` distinct symbols
+recover the original `k` data symbols when both peers select the same engine.
 
-### The systematic guarantee
-
-**For every engine and every geometry, transmitted symbols `0..k` are the input
-data verbatim.** Encoding never rewrites them; it only appends `m` repairs.
-
-This is a contract, not an implementation detail. It means a receiver that loses
-nothing does no arithmetic at all, and a receiver that loses symbol `i`
-reconstructs only symbol `i` — which is what makes `finalize` cost scale with the
-erasure count rather than with `k`. Build a transport on it.
-
-[`tests/systematic.rs`](tests/systematic.rs) enforces it: for every engine, at a
-spread of geometries and symbol lengths, it asserts that encode leaves output
-symbols `0..k` bit-identical to the input and that a decode with zero erasures
-returns the input untouched.
+- **Systematic guarantee:** transmitted symbols `0..k` are always the input
+  data verbatim (`tests/systematic.rs`).
+- **Frozen wire compatibility:** repair bytes across all five engines match
+  prior `srs 0.3.0` bit-for-bit (`tests/wire_fixtures.rs`).
+- **Field & algebra delegation:** arithmetic and SIMD kernels come from `fgf`,
+  Cauchy descriptors and closed-form inverses from `structmat`, additive
+  transforms from `butterfly-fft`, and dense elimination from `gfm`.
 
 ## Fields and engines
 
-An **engine** is a concrete construction over a field. A sender and receiver
-must use the same engine: the coding matrices are unrelated, so a codeword is
-only meaningful to the engine that produced it.
+Peers must agree on the engine; their coding matrices are unrelated.
 
-| Field | Engine | Capacity (`k + m ≤`) | Encode model | `symbol_len` | Notes |
-| --- | --- | ---: | --- | --- | --- |
-| GF(256) | Standard Cauchy | 256 | block-final | any | Cauchy matrix over the AES field |
-| GF(256) | Good Cauchy | 255 | incremental or block-final | any | geometric-progression Cauchy; supports streaming encode |
-| GF(256) | Additive FFT | 256 | block-final | any | opt-in; faster encode, slower decode — see below |
-| GF(65536) | Tower | 65535 | incremental only | even | quadratic tower field `GF((2⁸)²)`; reduced `r × r` reconstruction |
-| GF(65536) | Additive FFT | 65536 | block-final | even | `O(n log n)` transform; scales to large blocks and high redundancy |
+| Field | Engine | Capacity (`k + m <=`) | Encode model | `symbol_len` |
+| --- | --- | ---: | --- | --- |
+| GF(256) | `StandardCauchy` | 256 | block-final | any |
+| GF(256) | `GoodCauchy` | 255 | incremental or block-final | any |
+| GF(256) | `Gf8Afft` | 256 | block-final | any |
+| GF(65536) | `Tower` | 65535 | incremental only | even |
+| GF(65536) | `Gf16Afft` | 65536 | block-final | even |
 
-Every engine decodes both ways (streaming or block-final); the table's column is
-the *encode* model. `batch_encoder` rejects Tower and `incremental_encoder`
-rejects the block-final engines, both with `ConfigError::UnsupportedMode`.
-
-The **even** `symbol_len` requirement belongs to the *field*, not the transform:
-GF(65536) wire elements are two interleaved bytes. The GF(256) additive FFT
-accepts any symbol length, including odd.
+Every engine decodes both ways (streaming or block-final). `batch_encoder`
+rejects `Tower` and `incremental_encoder` rejects the block-final engines with
+`ConfigError::UnsupportedMode`.
 
 ### Choosing an engine
 
 ```rust
-use srs::{Field, Profile};
+use streaming_rs::profile::{Engine, Field, Profile};
 
-// Explicit engine:
-let p = Profile::resolve(srs::Engine::Tower, 32, 4, 1024)?;
-
-// Or a default derived from (field, k, m): both peers compute the same choice.
-let p = Profile::recommended(Field::Gf65536, 32, 4, 1024)?;
+let explicit = Profile::resolve(Engine::Tower, 32, 4, 1024)?;
+let derived = Profile::recommended(Field::Gf65536, 32, 4, 1024)?;
+# Ok::<(), streaming_rs::error::ConfigError>(())
 ```
 
-`Profile::recommended` sees only the block geometry — never the actual erasure
-count, which is unknown at encode time — so both peers derive the same engine
-from `(field, k, m)`.
+- For **GF(65536)**, `Profile::recommended` chooses `Tower` for small,
+  low-redundancy blocks and `Gf16Afft` when `k + m > 256` or `3 * m >= k`.
+- For **GF(256)**, `Profile::recommended` chooses `GoodCauchy` when
+  `k + m <= 255` (keeping incremental encoding available) and `StandardCauchy`
+  at `k + m == 256`. It deliberately never auto-recommends `Gf8Afft` because
+  the erasure count `r` is unknown at encode time and the default optimizes for
+  the common low-erasure receive path. Select `Engine::Gf8Afft` explicitly when
+  the workload is encode-bound or routinely consumes most of the redundancy
+  budget. See [`BENCHMARKS.md`](BENCHMARKS.md) for native measurements.
 
-For **GF(65536)** it returns Tower for small, low-redundancy blocks and the
-additive FFT for large or high-redundancy ones, where the transform's fixed
-`O(n log n)` cost beats Tower's `O(r · k)` reconstruction.
-
-For **GF(256)** it returns Good Cauchy, or Standard Cauchy when the geometry
-needs the 256th codeword position. It **never returns the additive FFT**,
-deliberately: measured at `symbol_len = 1400`, the GF(256) AFFT is the better
-*encoder* from `k ≥ 16` (up to 2.8× at `k = 160`) but a worse *decoder* at every
-erasure count except near-total redundancy consumption — 1.5–2× slower at the
-common small-`r` case, winning only as `r` approaches `m`. Since the crossover
-lives in `r` and a geometry-only rule cannot reach it, SRS optimises the receive
-path by default. Select `Engine::Gf8Afft` explicitly when your workload is
-encode-bound or your loss profile genuinely consumes most of the redundancy;
-`recommended_gf8_engine`'s docs carry the full measurement table.
-
-## How it works
-
-**Incremental encode** (Good Cauchy, Tower). Each data symbol is fed as it
-becomes available and its contribution is folded into every repair immediately,
-so a data symbol can be sent the moment it exists and repairs are ready as soon
-as the last data symbol arrives.
-
-**Block-final encode** (Good/Standard Cauchy, Additive FFT). All `k` data
-symbols are present up front and the `m` repairs are produced in one call.
-
-**Payload-lazy streaming decode** (all engines). `push` records each arriving
-symbol and updates a small receipt/rank; no payload arithmetic happens on the
-receive path. When `k` independent symbols are present, `finalize_into`
-reconstructs the missing data — the reconstruction touches only what is needed
-for the symbols that were actually lost.
-
-**Batch decode** (all engines). Submit exactly `k` indexed symbols together and
-reconstruct directly into caller-owned output. The batch and streaming decoders
-share the same code compatibility but expose separate operation contracts.
-
-**Reusable scratch.** The `*_with` methods take caller-owned scratch and output
-buffers. After scratch warm-up, encode, batch decode, and reset/push/finalize
-streaming loops perform no heap allocation.
-
-## The trait family
-
-All engines implement a small, field-agnostic surface. Concrete engine types
-stay separate (their internals differ), but you program against the traits:
-
-| Trait | Purpose | Key methods |
-| --- | --- | --- |
-| `Coded` | dimensions | `k` · `m` · `n` · `symbol_len` |
-| `IncrementalEncoder` | streaming encode | `feed` · `repair` · `fed_count` · `reset` |
-| `BatchEncoder` | block-final encode | `scratch` · `encode_into` · `encode_into_with` |
-| `BatchDecoder` | block-final decode | `scratch` · `decode_into` · `decode_into_with` |
-| `Decoder` | streaming decode | `push` · `reset` · `rank` · `finalize_into_with` |
-
-## Two ways to use it
-
-**Type-erased** — don't name the engine; dispatch at runtime from a `Profile`:
+## Quick start
 
 ```rust
-use srs::{
-    BatchDecoder, BatchEncoder, Decoder, Field, Profile, batch_decoder,
-    batch_encoder, decoder,
-};
+use streaming_rs::codec::{BatchDecoder, BatchEncoder, Decoder};
+use streaming_rs::decode::{batch_decoder, decoder};
+use streaming_rs::encode::batch_encoder;
+use streaming_rs::profile::{Field, Profile};
+use streaming_rs::transport::SymbolSink;
 
-let profile = Profile::recommended(Field::Gf65536, 8, 4, 1024)?;
-
+let profile = Profile::recommended(Field::Gf65536, 8, 4, 64)?;
+let data = vec![0x42u8; 8 * 64];
 let enc = batch_encoder(&profile)?;
-let mut escratch = enc.scratch();
-let mut repairs = vec![0u8; profile.m() * profile.symbol_len()];
-enc.encode_into_with(&data, &mut repairs, &mut escratch)?;
+let mut esc = enc.scratch();
+let mut repairs = vec![0u8; 4 * 64];
+enc.encode_into_with(&data, &mut repairs, &mut esc)?;
 
-let mut batch_dec = batch_decoder(&profile)?;
-let mut batch_scratch = batch_dec.scratch();
-let mut batch_out = vec![0u8; profile.k() * profile.symbol_len()];
-batch_dec.decode_into_with(&received, &mut batch_out, &mut batch_scratch)?;
+let rx: Vec<(usize, &[u8])> = (2..8)
+    .map(|i| (i, &data[i * 64..(i + 1) * 64]))
+    .chain((0..2).map(|j| (8 + j, &repairs[j * 64..(j + 1) * 64])))
+    .collect();
 
-let mut dec = decoder(&profile)?;
-let mut dscratch = Decoder::scratch(&dec);
-for &(idx, symbol) in &received {        // any k of the n symbols
-    dec.push(idx, symbol)?;
+let mut bdec = batch_decoder(&profile)?;
+let mut bsc = bdec.scratch();
+let mut out = vec![0u8; 8 * 64];
+bdec.decode_into_with(&rx, &mut out, &mut bsc)?;
+assert_eq!(out, data);
+
+let mut sdec = decoder(&profile)?;
+let mut ssc = Decoder::scratch(&sdec);
+for &(idx, sym) in &rx {
+    sdec.push(idx, sym)?;
 }
-let mut out = vec![0u8; profile.k() * profile.symbol_len()];
-dec.finalize_into_with(&mut out, &mut dscratch)?;
+sdec.finalize_into_with(&mut out, &mut ssc)?;
+assert_eq!(out, data);
+# Ok::<(), Box<dyn core::error::Error>>(())
 ```
 
-The selector functions return boxing-free `Any*` enums implementing the traits
-above. `batch_decoder` and `decoder` let callers explicitly choose block-final
-or incremental receive processing for the same profile.
+## Public modules
 
-**Concrete** — name the engine type directly for monomorphized calls, using the
-same trait methods:
+There are zero root re-exports. Stable items live in:
 
-- `batch::BatchCodec<C>` (`GoodCauchyBatchCodec`, `StandardCauchyBatchCodec`)
-- `encoder::StreamingEncoder` (GF(256) Good Cauchy)
-- `decoder::LazyDecoderState<C>` (GF(256) streaming decode)
-- `tower::{StreamingEncoder, LazyDecoderState}` (GF(65536) tower)
-- `afft::{Gf8Encoder, Gf8Decoder}` (GF(256) additive FFT)
-- `afft::{Gf16Encoder, Gf16Decoder}` (GF(65536) additive FFT)
-
-The `afft` types are aliases of `afft::SystematicEncoder<F>` and
-`afft::LazyDecoderState<F>`, generic over a sealed `afft::Field` trait
-implemented for `fgf::Gf8` and `fgf::Gf16`.
-
-## Errors
-
-Three crate-level enums, all returned as `Result`:
-
-- `ConfigError` — construction (zero/oversized dimensions, bad `symbol_len`,
-  unsupported engine mode). Every constructor returns `Result<Self, ConfigError>`.
-- `EncodeError` — encode-time input faults (wrong lengths, duplicate/out-of-range
-  index).
-- `DecodeError` — decode faults (wrong lengths, too many symbols, insufficient
-  rank).
+- `error` — `ConfigError`, `EncodeError`, `DecodeError` (`#[non_exhaustive]`)
+- `wire` — `Gf256`, `Gf65536`
+- `profile` — `Field`, `Engine`, `Profile`, `Gf8Engine`, `Gf16Engine`,
+  `recommended_gf8_engine`, `recommended_gf16_engine`
+- `codec` — `Coded`, `IncrementalEncoder`, `BatchEncoder`, `BatchDecoder`,
+  `Decoder`
+- `transport` — `SymbolSink`, `PushOutcome`
+- `encode` — `AnyIncrementalEncoder`, `AnyBatchEncoder`, `AnyEncodeScratch`,
+  `incremental_encoder`, `batch_encoder`, concrete engine encoders
+- `decode` — `AnyDecoder`, `AnyBatchDecoder`, `AnyDecodeScratch`,
+  `AnyBatchDecodeScratch`, `decoder`, `batch_decoder`, `RecipeCache`,
+  `PatternKey`, `RecoveryPath`, concrete engine decoders
+- `internals` (`feature = "internals"`) — sole unstable facade; exempt from
+  compatibility guarantees
 
 ## Features
 
-Default: `simd`.
+- `default = ["std", "simd"]`
+- `std` — enables global plan/locator caches and `std` support in dependencies
+  (disabling builds `#![no_std]` + `alloc` with decoder-owned plans/tables)
+- `simd` — runtime-dispatched vector kernels (implies `std`)
+- `simd512` — opt-in 512-bit vector tiers where supported (implies `simd`)
+- `internals` — empty feature enabling `streaming_rs::internals` only (zero
+  upstream `internals` features)
 
-- `simd` — runtime-dispatched vector kernels in both dependencies (AVX-512/GFNI/
-  AVX2/SSSE3 on x86, NEON on AArch64). Disabling leaves their portable scalar
-  backends; correctness and output are unchanged either way.
-- `internals` — exposes implementation APIs for benchmarking and research:
-  scratch inspection, both additive-FFT finalize paths, coding-matrix evaluation
-  points, and the kernel table banks. Enables `fgf/internals` and
-  `butterfly-fft/internals` too. **Exempt from compatibility guarantees.**
+## License & MSRV
 
-SRS requires `std` (for runtime CPU detection and the shared plan caches), so
-there is no `std` feature to toggle.
-
-### Backend overrides
-
-`SIMD_BACKEND` selects the payload-arithmetic backend, downgrade-only — it
-cannot select a backend the host does not support — and is read once at first
-use:
-
-```sh
-SIMD_BACKEND=scalar cargo test        # force the portable path
-SIMD_BACKEND=scalar cargo bench      # cap the transform kernels
-```
-
-The two layers can legitimately differ: butterfly-fft caps its butterflies at
-`Gfni` even when fgf resolves to `Avx512`. With `internals`,
-`internals::backend::{payload_backend, transform_backend}` reports what each
-layer actually chose.
-
-## Layout
-
-A plain library crate. Runnable programs live in `examples/`, criterion
-benchmarks in `benches/`.
-
-```sh
-cargo test --all-features
-cargo run  --example afft
-cargo bench --bench engines      # Cauchy vs additive FFT, per field
-```
-
-`benches/engines.rs` is the engine comparison the `Gf8Afft` recommendation above
-is derived from; `decoder_latency`, `encoder_latency`, and `e2e_latency` cover
-the receive-path figures.
-
-## License
-
-Distributed under the MIT License. See [`LICENSE`](LICENSE).
-
-## Minimum supported Rust version
-
-1.89, edition 2024. An MSRV bump is a minor-version change.
+MIT License — see [`LICENSE`](LICENSE). Rust `1.93` or newer, edition `2024`.

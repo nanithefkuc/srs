@@ -1,4 +1,12 @@
-/target
+/target/
 .env
 .env.*
 .plans/
+/.sheaf/
+/.lucid/
+/bench-records/
+*.profraw
+*.profdata
+coverage-*
+__pycache__/
+*.pyc

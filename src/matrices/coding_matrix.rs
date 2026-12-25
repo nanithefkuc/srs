@@ -3,6 +3,7 @@
 use alloc::vec::Vec;
 
 use fgf::Elem;
+use structmat::Cauchy;
 
 use crate::profile::Engine;
 use crate::wire::Gf256;
@@ -25,11 +26,8 @@ pub(crate) trait CodingMatrix: Clone {
     #[cfg(test)]
     fn get(&self, i: usize, j: usize) -> Elem<Gf256>;
 
-    /// The X index `x_i` for data symbol `i`.
-    fn x_var(&self, i: usize) -> Elem<Gf256>;
-
-    /// The Y index `y_j` for repair symbol `j`.
-    fn y_var(&self, j: usize) -> Elem<Gf256>;
+    /// Underlying `structmat` Cauchy matrix descriptor.
+    fn cauchy(&self) -> &Cauchy<Gf256>;
 
     /// Materialize the full `k x m` coefficient matrix in source-major order.
     fn coefficient_matrix(&self) -> Vec<Elem<Gf256>>;

@@ -40,11 +40,13 @@ impl CauchyView {
     }
 
     /// The X evaluation point `x_i = i`.
+    #[cfg(any(test, feature = "internals"))]
     pub(crate) fn x_at(&self, i: usize) -> Elem<Gf256> {
         self.inner.row_points()[i]
     }
 
     /// The Y evaluation point `y_j = k + j`.
+    #[cfg(any(test, feature = "internals"))]
     pub(crate) fn y_at(&self, j: usize) -> Elem<Gf256> {
         self.inner.col_points()[j]
     }
@@ -76,12 +78,8 @@ impl CodingMatrix for CauchyView {
         self.get(i, j)
     }
 
-    fn x_var(&self, i: usize) -> Elem<Gf256> {
-        self.x_at(i)
-    }
-
-    fn y_var(&self, j: usize) -> Elem<Gf256> {
-        self.y_at(j)
+    fn cauchy(&self) -> &Cauchy<Gf256> {
+        &self.inner
     }
 
     fn coefficient_matrix(&self) -> Vec<Elem<Gf256>> {

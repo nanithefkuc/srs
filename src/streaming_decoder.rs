@@ -166,48 +166,32 @@ impl<C: CodingMatrix> LazyDecoderState<C> {
             });
         }
 
-        let row_vars: Vec<Elem<Gf256>> = repair_cols
-            .iter()
-            .map(|&repair| self.cauchy.y_var(repair))
-            .collect();
-        let col_vars: Vec<Elem<Gf256>> = missing_data
-            .iter()
-            .map(|&data_idx| self.cauchy.x_var(data_idx))
-            .collect();
-        let present_vars: Vec<Elem<Gf256>> = present_data
-            .iter()
-            .map(|&data_idx| self.cauchy.x_var(data_idx))
-            .collect();
-        let mut inverse = vec![Elem::<Gf256>::ZERO; r * r];
-        let mut present_coefficients = vec![Elem::<Gf256>::ZERO; present_vars.len() * r];
+        let mut flat_coeffs = vec![Elem::<Gf256>::ZERO; self.k * r];
         let mut cauchy_scratch = vec![Elem::<Gf256>::ZERO; structmat::cauchy_scratch_len(r)];
-        structmat::cauchy_inverse_coefficients_into_scratch::<Gf256>(
-            &mut inverse,
-            &mut present_coefficients,
-            &row_vars,
-            &col_vars,
-            &present_vars,
-            &mut cauchy_scratch,
-        )
-        .expect("Cauchy coordinates are distinct and disjoint");
+        let (repair_terms, present_terms) = flat_coeffs.split_at_mut(r * r);
+        self.cauchy
+            .cauchy()
+            .submatrix_row_combinations_into_scratch(
+                repair_terms,
+                present_terms,
+                &missing_data,
+                &repair_cols,
+                &present_data,
+                &mut cauchy_scratch,
+            )
+            .expect("Cauchy coordinates are distinct and disjoint");
 
         let mut source_terms = Vec::with_capacity(self.k);
-        for (repair_pos, &repair) in repair_cols.iter().enumerate() {
-            let coefficients = (0..r)
-                .map(|missing_pos| inverse[missing_pos * r + repair_pos])
-                .collect();
+        for (&repair, coeffs) in repair_cols.iter().zip(repair_terms.chunks_exact(r)) {
             source_terms.push(recipe::SourceTerm {
                 source_idx: self.k + repair,
-                coefficients,
+                coefficients: coeffs.to_vec(),
             });
         }
-        for (present_pos, &data_idx) in present_data.iter().enumerate() {
-            let coefficients = (0..r)
-                .map(|missing_pos| present_coefficients[present_pos * r + missing_pos])
-                .collect();
+        for (&data_idx, coeffs) in present_data.iter().zip(present_terms.chunks_exact(r)) {
             source_terms.push(recipe::SourceTerm {
                 source_idx: data_idx,
-                coefficients,
+                coefficients: coeffs.to_vec(),
             });
         }
 

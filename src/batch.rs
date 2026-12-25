@@ -31,10 +31,6 @@ pub(crate) struct DecodeScratch {
     repair_cols: Vec<usize>,
     present: Vec<usize>,
     missing: Vec<usize>,
-    row_vars: Vec<Elem<Gf256>>,
-    col_vars: Vec<Elem<Gf256>>,
-    present_vars: Vec<Elem<Gf256>>,
-    inverse: Vec<Elem<Gf256>>,
     lagrange: Vec<Elem<Gf256>>,
     flat_coeffs: Vec<Elem<Gf256>>,
     work: Vec<u8>,
@@ -284,10 +280,6 @@ impl<C: CodingMatrix> BatchCodec<C> {
             repair_cols: Vec::with_capacity(max_e),
             present: Vec::with_capacity(self.k),
             missing: Vec::with_capacity(max_e),
-            row_vars: Vec::with_capacity(max_e),
-            col_vars: Vec::with_capacity(max_e),
-            present_vars: Vec::with_capacity(self.k),
-            inverse: vec![Elem::<Gf256>::ZERO; max_e * max_e],
             lagrange: vec![Elem::<Gf256>::ZERO; structmat::cauchy_scratch_len(max_e)],
             flat_coeffs: vec![Elem::<Gf256>::ZERO; self.k * max_e],
             work: vec![0u8; max_e * self.symbol_len],
@@ -432,19 +424,11 @@ impl<C: CodingMatrix> BatchCodec<C> {
         }
 
         let mut flat_coeffs = vec![Elem::<Gf256>::ZERO; k * r];
-        let mut row_vars = Vec::with_capacity(r);
-        let mut col_vars = Vec::with_capacity(r);
-        let mut present_vars = Vec::with_capacity(present.len());
-        let mut inverse = vec![Elem::<Gf256>::ZERO; r * r];
         let mut lagrange = vec![Elem::<Gf256>::ZERO; structmat::cauchy_scratch_len(r)];
         self.fused_coefficients(
             &repair_cols,
             &present,
             &missing,
-            &mut row_vars,
-            &mut col_vars,
-            &mut present_vars,
-            &mut inverse,
             &mut lagrange,
             &mut flat_coeffs,
         );
@@ -527,37 +511,18 @@ impl<C: CodingMatrix> BatchCodec<C> {
             repair_cols,
             present,
             missing,
-            row_vars,
-            col_vars,
-            present_vars,
-            inverse,
             lagrange,
             flat_coeffs,
             ..
         } = scratch;
-        self.fused_coefficients(
-            repair_cols,
-            present,
-            missing,
-            row_vars,
-            col_vars,
-            present_vars,
-            inverse,
-            lagrange,
-            flat_coeffs,
-        );
+        self.fused_coefficients(repair_cols, present, missing, lagrange, flat_coeffs);
     }
 
-    #[allow(clippy::too_many_arguments)]
     fn fused_coefficients(
         &self,
         repair_cols: &[usize],
         present: &[usize],
         missing: &[usize],
-        row_vars: &mut Vec<Elem<Gf256>>,
-        col_vars: &mut Vec<Elem<Gf256>>,
-        present_vars: &mut Vec<Elem<Gf256>>,
-        inverse: &mut [Elem<Gf256>],
         lagrange: &mut [Elem<Gf256>],
         flat_coeffs: &mut [Elem<Gf256>],
     ) {
@@ -568,34 +533,18 @@ impl<C: CodingMatrix> BatchCodec<C> {
         if r == 0 {
             return;
         }
-        row_vars.clear();
-        for &repair in repair_cols {
-            row_vars.push(self.cauchy.y_var(repair));
-        }
-        col_vars.clear();
-        for &data_idx in missing {
-            col_vars.push(self.cauchy.x_var(data_idx));
-        }
-        present_vars.clear();
-        for &data_idx in present {
-            present_vars.push(self.cauchy.x_var(data_idx));
-        }
         let (repair_terms, present_terms) = flat_coeffs.split_at_mut(r * r);
-        structmat::cauchy_inverse_coefficients_into_scratch::<Gf256>(
-            &mut inverse[..r * r],
-            &mut present_terms[..present_len * r],
-            row_vars,
-            col_vars,
-            present_vars,
-            lagrange,
-        )
-        .expect("Cauchy coordinates are distinct and disjoint");
-
-        for j in 0..r {
-            for i in 0..r {
-                repair_terms[i * r + j] = inverse[j * r + i];
-            }
-        }
+        self.cauchy
+            .cauchy()
+            .submatrix_row_combinations_into_scratch(
+                &mut repair_terms[..r * r],
+                &mut present_terms[..present_len * r],
+                missing,
+                repair_cols,
+                present,
+                lagrange,
+            )
+            .expect("Cauchy coordinates are distinct and disjoint");
     }
 
     fn apply_coefficients(

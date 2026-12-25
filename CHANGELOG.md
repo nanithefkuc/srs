@@ -7,37 +7,7 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
-### Changed
-
-- Renamed package from `srs` (`0.3.0`) to `streaming-rs-codec` (`0.1.0`) with
-  `[lib] name = "streaming_rs"`, removing `publish = false`.
-- Adopted closed flat public module surface (`error`, `wire`, `profile`,
-  `codec`, `transport`, `encode`, `decode`, and feature-gated `internals`)
-  with zero root re-exports and no `mod.rs` files.
-- Switched runtime dependencies to three-component caret floors (`fgf 4.5.0`,
-  `butterfly-fft 2.1.0`, `gfm 2.3.0`, `structmat 1.1.0`) and removed all git
-  and path pins from `[dependencies]`.
-- Migrated finite-field representations to `wire::Gf256` and `wire::Gf65536`,
-  Cauchy descriptors and closed-form recovery-row inversions to `structmat`,
-  batch inversion to `fgf::ops::batch_invert_assign_scratch`, and additive-FFT
-  calls to `butterfly_fft::transform::TransformPlan` and `fgf::ops`.
-- Added `#![no_std]` + `alloc` support with `std`, `simd`, and `simd512`
-  features; global plan and systematic-locator caches are gated behind `std`.
-- Removed the duplicate full-domain derivative buffer from streaming additive-FFT
-  locator recovery using in-place root evaluation, switched Cauchy recovery
-  setup to direct-layout row-combination output, and fixed the package name in
-  `.github/workflows/publish.yml`.
-  [#10](https://github.com/nanithefkuc/srs/issues/10).
-- Marked `ConfigError`, `EncodeError`, and `DecodeError` `#[non_exhaustive]`
-  implementing `core::error::Error`.
-- Added overflow check (`k.checked_add(m)`) in `Profile::resolve`.
-- Emptied `internals = []` (no upstream `internals` activation), removed
-  `internals_pub!`, root `payload` module, `internals::tables`, and internal
-  `butterfly-fft` backend queries.
-- Removed prose speedup ratios from `src/lib.rs`, `src/profile.rs`, and
-  `README.md`, pointing to `BENCHMARKS.md`.
-- Consolidated benchmarks into `benches/codec.rs` and `benches/competitors.rs`
-  and added frozen `srs 0.3.0` wire vectors in `tests/wire_fixtures.rs`.
+## [0.1.0] - 2026-12-25
 
 ### Added
 
@@ -72,6 +42,35 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- Renamed package from `srs` (`0.3.0`) to `streaming-rs-codec` (`0.1.0`) with
+  `[lib] name = "streaming_rs"`, removing `publish = false`.
+- Adopted closed flat public module surface (`error`, `wire`, `profile`,
+  `codec`, `transport`, `encode`, `decode`, and feature-gated `internals`)
+  with zero root re-exports and no `mod.rs` files.
+- Switched runtime dependencies to three-component caret floors (`fgf 4.5.0`,
+  `butterfly-fft 2.1.0`, `gfm 2.3.0`, `structmat 1.1.0`) and removed all git
+  and path pins from `[dependencies]`.
+- Migrated finite-field representations to `wire::Gf256` and `wire::Gf65536`,
+  Cauchy descriptors and closed-form recovery-row inversions to `structmat`,
+  batch inversion to `fgf::ops::batch_invert_assign_scratch`, and additive-FFT
+  calls to `butterfly_fft::transform::TransformPlan` and `fgf::ops`.
+- Added `#![no_std]` + `alloc` support with `std`, `simd`, and `simd512`
+  features; global plan and systematic-locator caches are gated behind `std`.
+- Removed the duplicate full-domain derivative buffer from streaming additive-FFT
+  locator recovery using in-place root evaluation, switched Cauchy recovery
+  setup to direct-layout row-combination output, and fixed the package name in
+  `.github/workflows/publish.yml`.
+  [#10](https://github.com/nanithefkuc/srs/issues/10).
+- Marked `ConfigError`, `EncodeError`, and `DecodeError` `#[non_exhaustive]`
+  implementing `core::error::Error`.
+- Added overflow check (`k.checked_add(m)`) in `Profile::resolve`.
+- Emptied `internals = []` (no upstream `internals` activation), removed
+  `internals_pub!`, root `payload` module, `internals::tables`, and internal
+  `butterfly-fft` backend queries.
+- Removed prose speedup ratios from `src/lib.rs`, `src/profile.rs`, and
+  `README.md`, pointing to `BENCHMARKS.md`.
+- Consolidated benchmarks into `benches/codec.rs` and `benches/competitors.rs`
+  and added frozen `srs 0.3.0` wire vectors in `tests/wire_fixtures.rs`.
 - Replaced private dense elimination, matrix views, and Cauchy inversion with
   `gfm` matrices, `Ple`, and `Cauchy`; field arithmetic now uses `fgf`.
   Decoder outputs, wire-visible coefficients, engine selection, and
@@ -98,10 +97,9 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   (`afft::crossover::targeted_max_missing`) instead of the fixed
   `TARGETED_MAX_MISSING = 5`. The threshold follows `k`, the padded transform
   size, `symbol_len`, and the field's element width, calibrated against
-  `benches/afft_crossover.rs`. Both AFFT decoders dispatch on it, so
-  mid-erasure long-symbol patterns stop paying for domain transforms: GF(2^8)
-  `k64 m32 s1400 r16` decodes in 21.5 us against 41.3 us before (−48%), and
-  `k160 m80 s1400 r16` in 54.4 us against 107 us (−49%).
+  `benches/afft_crossover.rs`. Both AFFT decoders dispatch on it so
+  mid-erasure long-symbol patterns avoid full-domain transforms; see
+  `BENCHMARKS.md` for measured comparisons.
 - `afft::BatchDecodeScratch` memoizes the pattern-dependent solve of the most
   recent decode, so repeated decodes of one erasure pattern skip the generator
   rows, the reduced inversion, and the locator recomputation.

@@ -53,7 +53,6 @@ pub(crate) struct BatchDecodeScratch<F: Field> {
     residuals: Vec<u8>,
     recovered: Vec<u8>,
     product: Vec<u8>,
-    derivative: Vec<u8>,
 }
 
 impl<F: Field> BatchDecodeScratch<F> {
@@ -81,7 +80,6 @@ impl<F: Field> BatchDecodeScratch<F> {
             residuals: Vec::new(),
             recovered: Vec::new(),
             product: Vec::new(),
-            derivative: Vec::new(),
         }
     }
 
@@ -121,7 +119,6 @@ pub(crate) struct DecodePlan<F: Field> {
     coefficients: Vec<Elem<F>>,
     locator: Option<ErasureLocator<F>>,
     product: Vec<u8>,
-    derivative: Vec<u8>,
     residuals: Vec<u8>,
     recovered: Vec<u8>,
 }
@@ -232,7 +229,6 @@ impl<F: Field> DecodePlan<F> {
                 symbols,
                 &self.missing_data,
                 &mut self.product,
-                &mut self.derivative,
                 &mut self.recovered,
                 out,
             ),
@@ -336,7 +332,6 @@ impl<F: Field> BatchDecoder<F> {
             residuals: vec![0u8; targeted * self.profile.symbol_len],
             recovered: vec![0u8; k * self.profile.symbol_len],
             product: vec![0u8; self.profile.transform_size * self.profile.symbol_len],
-            derivative: vec![0u8; self.profile.transform_size * self.profile.symbol_len],
         }
     }
 
@@ -395,7 +390,6 @@ impl<F: Field> BatchDecoder<F> {
             coefficients: Vec::new(),
             locator: None,
             product: Vec::new(),
-            derivative: Vec::new(),
             residuals: Vec::new(),
             recovered: vec![0u8; r * symbol_len],
         };
@@ -435,7 +429,6 @@ impl<F: Field> BatchDecoder<F> {
                 );
                 plan.locator = Some(locator);
                 plan.product = vec![0u8; transform_bytes];
-                plan.derivative = vec![0u8; transform_bytes];
             }
         }
         Ok(plan)
@@ -613,7 +606,6 @@ impl<F: Field> BatchDecoder<F> {
             symbols,
             &scratch.missing_data,
             &mut scratch.product,
-            &mut scratch.derivative,
             &mut scratch.recovered[..r * symbol_len],
             output,
         );
@@ -713,10 +705,14 @@ fn apply_locator<F: Field>(
     symbols: &[(usize, &[u8])],
     missing: &[usize],
     product: &mut [u8],
-    derivative: &mut [u8],
     recovered: &mut [u8],
     output: &mut [u8],
 ) {
+    debug_assert!(
+        missing
+            .iter()
+            .all(|&point| locator.values()[point].is_zero())
+    );
     let symbol_len = profile.symbol_len;
     product.fill(0);
     for &(index, payload) in symbols {
@@ -727,8 +723,8 @@ fn apply_locator<F: Field>(
         fgf::ops::mul_add::<F>(&mut product[start..start + symbol_len], value, payload);
     }
     plan.inverse_bytes(product, symbol_len);
-    plan.derivative_into_bytes(derivative, symbol_len, product);
-    plan.forward_bytes_selected(derivative, symbol_len, missing);
+    plan.derivative_plus_identity_bytes(product, symbol_len);
+    plan.forward_bytes_selected(product, symbol_len, missing);
 
     recovered.fill(0);
     for (row, &point) in missing.iter().enumerate() {
@@ -737,7 +733,7 @@ fn apply_locator<F: Field>(
         fgf::ops::mul_add::<F>(
             &mut recovered[destination..destination + symbol_len],
             locator.derivatives()[point].inv(),
-            &derivative[source..source + symbol_len],
+            &product[source..source + symbol_len],
         );
     }
     scatter_recovered(missing, symbol_len, recovered, output);

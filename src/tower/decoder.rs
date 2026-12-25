@@ -1,5 +1,5 @@
 //! Payload-lazy reduced Tower Cauchy decoder over GF(65536), using
-//! [`structmat::cauchy_inverse_coefficients_into_scratch`].
+//! [`structmat::Cauchy::submatrix_row_combinations_into_scratch`].
 
 use alloc::vec;
 use alloc::vec::Vec;
@@ -33,13 +33,9 @@ pub(crate) struct DecodeScratch {
     pub(crate) m: usize,
     pub(crate) symbol_len: usize,
     pub(crate) missing_data: Vec<usize>,
+    pub(crate) missing_offsets: Vec<usize>,
     pub(crate) present_data: Vec<usize>,
     pub(crate) repair_columns: Vec<usize>,
-    pub(crate) row_variables: Vec<Elem<Gf65536>>,
-    pub(crate) column_variables: Vec<Elem<Gf65536>>,
-    pub(crate) present_variables: Vec<Elem<Gf65536>>,
-    pub(crate) inverse: Vec<Elem<Gf65536>>,
-    pub(crate) present_coefficients: Vec<Elem<Gf65536>>,
     pub(crate) cauchy_scratch: Vec<Elem<Gf65536>>,
     pub(crate) source_indices: Vec<usize>,
     pub(crate) source_coefficients: Vec<Elem<Gf65536>>,
@@ -53,16 +49,12 @@ impl DecodeScratch {
             m,
             symbol_len,
             missing_data: Vec::with_capacity(max_r),
+            missing_offsets: Vec::with_capacity(max_r),
             present_data: Vec::with_capacity(k),
             repair_columns: Vec::with_capacity(max_r),
-            row_variables: Vec::with_capacity(max_r),
-            column_variables: Vec::with_capacity(max_r),
-            present_variables: Vec::with_capacity(k),
-            inverse: vec![Elem::<Gf65536>::ZERO; max_r * max_r],
-            present_coefficients: vec![Elem::<Gf65536>::ZERO; k * max_r],
             cauchy_scratch: vec![Elem::<Gf65536>::ZERO; structmat::cauchy_scratch_len(max_r)],
             source_indices: Vec::with_capacity(k),
-            source_coefficients: Vec::with_capacity(k * max_r),
+            source_coefficients: vec![Elem::<Gf65536>::ZERO; k * max_r],
         }
     }
 }
@@ -189,12 +181,14 @@ impl LazyDecoderState {
             return Err(DecodeError::ScratchMismatch);
         }
         scratch.missing_data.clear();
+        scratch.missing_offsets.clear();
         scratch.present_data.clear();
         for index in 0..self.k {
             if self.bit(index) {
                 scratch.present_data.push(index);
             } else {
                 scratch.missing_data.push(index);
+                scratch.missing_offsets.push(index * self.symbol_len);
             }
         }
 
@@ -216,82 +210,72 @@ impl LazyDecoderState {
         }
 
         scratch.source_indices.clear();
-        scratch.source_coefficients.clear();
         if r == 0 {
             return Ok(());
         }
 
-        scratch.row_variables.clear();
-        scratch.row_variables.extend(
-            scratch
-                .repair_columns
-                .iter()
-                .map(|&repair| self.cauchy.y_var(repair)),
-        );
-        scratch.column_variables.clear();
-        scratch.column_variables.extend(
-            scratch
-                .missing_data
-                .iter()
-                .map(|&data| self.cauchy.x_var(data)),
-        );
-        scratch.present_variables.clear();
-        scratch.present_variables.extend(
-            scratch
-                .present_data
-                .iter()
-                .map(|&data| self.cauchy.x_var(data)),
-        );
-        let present_len = scratch.present_variables.len();
-        structmat::cauchy_inverse_coefficients_into_scratch::<Gf65536>(
-            &mut scratch.inverse[..r * r],
-            &mut scratch.present_coefficients[..present_len * r],
-            &scratch.row_variables,
-            &scratch.column_variables,
-            &scratch.present_variables,
-            &mut scratch.cauchy_scratch,
-        )
-        .expect("Tower Cauchy coordinates are distinct and disjoint");
+        let (repair_terms, present_terms) =
+            scratch.source_coefficients[..self.k * r].split_at_mut(r * r);
+        self.cauchy
+            .inner()
+            .submatrix_row_combinations_into_scratch(
+                repair_terms,
+                present_terms,
+                &scratch.missing_data,
+                &scratch.repair_columns,
+                &scratch.present_data,
+                &mut scratch.cauchy_scratch,
+            )
+            .expect("Tower Cauchy coordinates are distinct and disjoint");
 
-        for (repair_position, &repair) in scratch.repair_columns.iter().enumerate() {
-            scratch.source_indices.push(self.k + repair);
-            for missing_position in 0..r {
-                scratch
-                    .source_coefficients
-                    .push(scratch.inverse[missing_position * r + repair_position]);
-            }
-        }
-        for (present_position, &data) in scratch.present_data.iter().enumerate() {
-            scratch.source_indices.push(data);
-            let start = present_position * r;
-            scratch
-                .source_coefficients
-                .extend_from_slice(&scratch.present_coefficients[start..start + r]);
-        }
+        scratch
+            .source_indices
+            .extend(scratch.repair_columns.iter().map(|&repair| self.k + repair));
+        scratch
+            .source_indices
+            .extend_from_slice(&scratch.present_data);
         Ok(())
     }
 
     pub(crate) fn apply_recipe_into(&self, scratch: &DecodeScratch, output: &mut [u8]) {
         let symbol_len = self.symbol_len;
-        for &data in &scratch.missing_data {
-            let start = data * symbol_len;
-            output[start..start + symbol_len].fill(0);
-        }
         for &data in &scratch.present_data {
             let start = data * symbol_len;
             output[start..start + symbol_len]
                 .copy_from_slice(&self.payloads[start..start + symbol_len]);
         }
         let r = scratch.missing_data.len();
-        for (missing_position, &data) in scratch.missing_data.iter().enumerate() {
-            let output_start = data * symbol_len;
-            let output_row = &mut output[output_start..output_start + symbol_len];
-            for (term_position, &source_index) in scratch.source_indices.iter().enumerate() {
+        if r == 0 {
+            return;
+        }
+        const TERM_CHUNK: usize = 256;
+        let mut term_storage = [(&[][..], &[][..]); TERM_CHUNK];
+        for (chunk_idx, source_chunk) in scratch.source_indices.chunks(TERM_CHUNK).enumerate() {
+            let base = chunk_idx * TERM_CHUNK;
+            for (offset, (slot, &source_index)) in
+                term_storage.iter_mut().zip(source_chunk).enumerate()
+            {
+                let coeff_start = (base + offset) * r;
                 let source_start = source_index * symbol_len;
-                fgf::ops::mul_add::<Gf65536>(
-                    output_row,
-                    scratch.source_coefficients[term_position * r + missing_position],
+                *slot = (
+                    &scratch.source_coefficients[coeff_start..coeff_start + r],
                     &self.payloads[source_start..source_start + symbol_len],
+                );
+            }
+            let terms = &term_storage[..source_chunk.len()];
+            if chunk_idx == 0 {
+                fgf::ops::mul_into_matrix_at::<Gf65536>(
+                    output,
+                    symbol_len,
+                    &scratch.missing_offsets,
+                    terms,
+                );
+            } else {
+                fgf::ops::mul_add_matrix_at::<Gf65536>(
+                    output,
+                    symbol_len,
+                    &scratch.missing_offsets,
+                    terms,
                 );
             }
         }
@@ -460,6 +444,20 @@ mod tests {
         }
         assert_eq!(decoder.finalize_ref().unwrap(), expected);
         assert!(decoder.has_symbol(k + 1));
+
+        // Exercise multi-chunk accumulation beyond TERM_CHUNK (256).
+        let (k, m, symbol_len) = (260, 4, 8);
+        let (word, expected) = codeword(k, m, symbol_len);
+        let mut decoder = LazyDecoderState::new(k, m, symbol_len).unwrap();
+        for (index, symbol) in word.iter().enumerate() {
+            if index != 0 && index != 129 && index != 259 && index != k + 1 {
+                decoder.push(index, symbol).unwrap();
+            }
+            if decoder.is_complete() {
+                break;
+            }
+        }
+        assert_eq!(decoder.finalize_ref().unwrap(), expected);
     }
 
     #[test]

@@ -47,14 +47,22 @@ impl TowerCauchyView {
         self.k() + self.m()
     }
 
+    /// Underlying `structmat` Cauchy matrix descriptor.
+    #[inline]
+    pub(crate) fn inner(&self) -> &Cauchy<Gf65536> {
+        &self.inner
+    }
+
     /// Data coordinate `x_i = g^i`.
     #[inline]
+    #[cfg(test)]
     pub(crate) fn x_var(&self, i: usize) -> Elem<Gf65536> {
         self.inner.row_points()[i]
     }
 
     /// Repair coordinate `y_j = g^{k+j}`.
     #[inline]
+    #[cfg(test)]
     pub(crate) fn y_var(&self, j: usize) -> Elem<Gf65536> {
         self.inner.col_points()[j]
     }

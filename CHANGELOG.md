@@ -23,6 +23,11 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   calls to `butterfly_fft::transform::TransformPlan` and `fgf::ops`.
 - Added `#![no_std]` + `alloc` support with `std`, `simd`, and `simd512`
   features; global plan and systematic-locator caches are gated behind `std`.
+- Removed the duplicate full-domain derivative buffer from streaming additive-FFT
+  locator recovery using in-place root evaluation, switched Cauchy recovery
+  setup to direct-layout row-combination output, and fixed the package name in
+  `.github/workflows/publish.yml`.
+  [#10](https://github.com/nanithefkuc/srs/issues/10).
 - Marked `ConfigError`, `EncodeError`, and `DecodeError` `#[non_exhaustive]`
   implementing `core::error::Error`.
 - Added overflow check (`k.checked_add(m)`) in `Profile::resolve`.

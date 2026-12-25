@@ -9,11 +9,10 @@ use fgf::FieldElem;
 use super::locator::ErasureLocator;
 use super::tables::RsField;
 
-/// Byte-row workspace for [`recover_rows`]: two full-domain buffers.
+/// Byte-row workspace for [`recover_rows`]: one full-domain buffer.
 #[derive(Clone, Debug, Default)]
 pub(crate) struct RecoveryScratch {
     product: Vec<u8>,
-    derivative: Vec<u8>,
 }
 
 impl RecoveryScratch {
@@ -24,7 +23,6 @@ impl RecoveryScratch {
     pub(crate) fn for_domain(bytes: usize) -> Self {
         Self {
             product: vec![0u8; bytes],
-            derivative: vec![0u8; bytes],
         }
     }
 
@@ -37,8 +35,6 @@ impl RecoveryScratch {
         if self.product.len() != bytes {
             self.product.clear();
             self.product.resize(bytes, 0);
-            self.derivative.clear();
-            self.derivative.resize(bytes, 0);
         }
     }
 }
@@ -92,9 +88,8 @@ pub(crate) fn recover_rows<F: RsField>(
     }
 
     plan.inverse_bytes(product, row_len);
-    let derivative = &mut scratch.derivative[..expected];
-    plan.derivative_into_bytes(derivative, row_len, product);
-    plan.forward_bytes_selected(derivative, row_len, missing);
+    plan.derivative_plus_identity_bytes(product, row_len);
+    plan.forward_bytes_selected(product, row_len, missing);
 
     recovered.fill(0);
     for (row, &point) in missing.iter().enumerate() {
@@ -103,7 +98,7 @@ pub(crate) fn recover_rows<F: RsField>(
         fgf::ops::mul_add::<F>(
             &mut recovered[destination..destination + row_len],
             locator.derivatives()[point].inv(),
-            &derivative[source..source + row_len],
+            &product[source..source + row_len],
         );
     }
 }
@@ -114,7 +109,12 @@ mod tests {
     use crate::afft::tables::LogExpHandle;
     use crate::wire::{Gf256, Gf65536};
 
-    fn check_recovery<F: RsField>(log_size: usize, row_len: usize, erased: &[usize]) {
+    fn check_recovery_with_scratch<F: RsField>(
+        log_size: usize,
+        row_len: usize,
+        erased: &[usize],
+        scratch: &mut RecoveryScratch,
+    ) {
         let tables_handle = LogExpHandle::<F>::load();
         let tables = tables_handle.get();
         let plan = TransformPlan::<F>::new(1 << log_size);
@@ -136,7 +136,6 @@ mod tests {
         for &point in erased {
             received[point * row_len..(point + 1) * row_len].fill(0xA5);
         }
-        let mut scratch = RecoveryScratch::new();
         let mut recovered = vec![0u8; erased.len() * row_len];
         recover_rows(
             &plan,
@@ -144,7 +143,7 @@ mod tests {
             &received,
             row_len,
             erased,
-            &mut scratch,
+            scratch,
             &mut recovered,
         );
         for (row, &point) in erased.iter().enumerate() {
@@ -155,11 +154,52 @@ mod tests {
         }
     }
 
+    fn check_recovery<F: RsField>(log_size: usize, row_len: usize, erased: &[usize]) {
+        let mut scratch = RecoveryScratch::new();
+        check_recovery_with_scratch::<F>(log_size, row_len, erased, &mut scratch);
+    }
+
     #[test]
     fn recovers_erased_evaluations() {
         check_recovery::<Gf256>(3, 1, &[0, 3]);
         check_recovery::<Gf256>(4, 5, &[1, 2, 7, 15]);
         check_recovery::<Gf65536>(4, 6, &[0, 1, 2, 15]);
         check_recovery::<Gf65536>(5, 64, &[4, 9, 30]);
+    }
+
+    #[test]
+    fn recovers_edge_cases_and_large_rows() {
+        check_recovery::<Gf256>(3, 5, &[]);
+        check_recovery::<Gf65536>(3, 6, &[]);
+        check_recovery::<Gf256>(3, 5, &[0]);
+        check_recovery::<Gf65536>(3, 6, &[0]);
+        check_recovery::<Gf256>(1, 5, &[0]);
+        check_recovery::<Gf256>(1, 5, &[1]);
+        check_recovery::<Gf65536>(1, 6, &[0]);
+        check_recovery::<Gf65536>(1, 6, &[1]);
+        check_recovery::<Gf256>(3, 1400, &[0, 3, 6]);
+        check_recovery::<Gf65536>(3, 1400, &[0, 2, 7]);
+        check_recovery::<Gf256>(1, 1400, &[0]);
+        check_recovery::<Gf65536>(1, 1400, &[0]);
+    }
+
+    #[test]
+    fn reuses_single_scratch_across_patterns_and_domains() {
+        let mut scratch = RecoveryScratch::for_domain(32);
+        assert_eq!(scratch.product.len(), 32);
+        assert_eq!(scratch.product.capacity(), 32);
+        assert_eq!(
+            core::mem::size_of::<RecoveryScratch>(),
+            core::mem::size_of::<Vec<u8>>()
+        );
+
+        check_recovery_with_scratch::<Gf256>(3, 5, &[0, 3], &mut scratch);
+        check_recovery_with_scratch::<Gf256>(3, 5, &[1, 6, 7], &mut scratch);
+        check_recovery_with_scratch::<Gf256>(4, 7, &[0, 2, 15], &mut scratch);
+        check_recovery_with_scratch::<Gf256>(3, 1400, &[0], &mut scratch);
+        check_recovery_with_scratch::<Gf256>(1, 1400, &[1], &mut scratch);
+        check_recovery_with_scratch::<Gf256>(2, 5, &[], &mut scratch);
+        check_recovery_with_scratch::<Gf65536>(4, 6, &[0, 1, 2, 15], &mut scratch);
+        check_recovery_with_scratch::<Gf65536>(5, 1400, &[4, 9, 30], &mut scratch);
     }
 }
